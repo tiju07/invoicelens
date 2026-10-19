@@ -15,10 +15,14 @@ seed: ## Create the owner account from SEED_OWNER_EMAIL / SEED_OWNER_PASSWORD in
 
 test: ## Backend lint, types and tests; frontend lint, types and build
 	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest -q
+	cd synth && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest -q
 	cd frontend && pnpm lint && pnpm format:check && pnpm typecheck && pnpm build
+
+synth: ## Generate the synthetic dataset into data/synth (fonts and Chromium download on first run)
+	cd synth && uv run playwright install chromium && uv run python generate.py --out ../data/synth
 
 types: ## Regenerate the frontend API client from the backend OpenAPI schema
 	cd backend && uv run python -m scripts.export_openapi > ../frontend/lib/api/openapi.json
 	cd frontend && pnpm types
 
-.PHONY: help up down seed test types
+.PHONY: help up down seed test synth types

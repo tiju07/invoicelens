@@ -1,0 +1,37 @@
+{% from "_macros.html.j2" import head, qr_img %}
+{{ head("GST Invoice", "
+@page{size:A4;margin:7mm}
+body{font-family:'PT Sans Narrow',sans-serif;font-size:10px}
+.g{color:#0b6e4f}
+.box{border:1.2px solid #0b6e4f}
+.items th{background:#0b6e4f;color:#fff;padding:3px 2px;font-size:9px}
+.items td{padding:2px;border-bottom:1px dotted #8fbfa9}
+.dl{font-size:8.5px}
+") }}
+<body>
+<div class="box" style="display:flex;justify-content:space-between;padding:5px">
+<div style="width:40%"><div class="g b" style="font-size:16px">{{ inv.supplier.name | upper }}</div><div>{{ inv.supplier.address }}</div><div>Ph: {{ s.phone }} | {{ s.email }}</div><div class="dl">D.L. No.: 20B/{{ seed % 9000 + 1000 }}/{{ inv.supplier.state_code }}, 21B/{{ seed % 7000 + 2000 }}/{{ inv.supplier.state_code }}</div><div>GSTIN : <b>{{ inv.supplier.gstin }}</b></div></div>
+<div class="c" style="width:20%"><div class="g b" style="font-size:15px;border:1px solid #0b6e4f;padding:3px">GST INVOICE</div><div style="margin-top:3px">{{ qr_img(qr, 22) }}</div></div>
+<div style="width:38%"><div class="dl">Party:</div><div class="b" style="font-size:12px">{{ inv.buyer.name }}</div><div>{{ inv.buyer.address }}</div><div>GSTIN : {{ inv.buyer.gstin or "UNREGISTERED" }} &nbsp; State Code : {{ inv.buyer.state_code }}</div><div class="dl">D.L. No.: 20B/{{ seed % 5000 + 4000 }}</div></div>
+</div>
+<div class="box" style="border-top:none;display:flex;gap:16px;padding:3px 5px">
+<span>Inv. No.: <b>{{ inv.invoice_number }}</b></span><span>Inv. Date: <b>{{ inv.invoice_date | d("%d/%m/%y") }}</b></span><span>Place of Supply: {{ inv.place_of_supply | pos(0) }}</span><span>Rev. Charge: {{ "Y" if inv.reverse_charge else "N" }}</span><span>Due: {{ x.due_date | d("%d/%m/%y") }}</span>
+</div>
+{% if inv.irn %}<div class="dl" style="padding:2px 5px">IRN: {{ inv.irn }} | Ack: {{ x.ack_no }} / {{ x.ack_date | d("%d/%m/%y") }}</div>{% endif %}
+<table class="items" style="margin-top:3px">
+<thead><tr><th>Sr</th><th>Product</th><th>HSN</th><th>Batch</th><th>Exp.</th><th>MRP</th><th class="r">Qty</th><th>Pack</th><th class="r">Rate</th>{% if x.has_discount %}<th class="r">Disc</th>{% endif %}<th class="r">Taxable</th><th class="r">GST%</th>{% if intra %}<th class="r">CGST</th><th class="r">SGST</th>{% else %}<th class="r">IGST</th>{% endif %}{% if x.has_cess %}<th class="r">Cess</th>{% endif %}</tr></thead>
+<tbody>{% for li in inv.line_items %}<tr><td>{{ loop.index }}</td><td>{{ li.description }}</td><td>{{ li.hsn_sac }}</td><td class="mono" style="font-size:8px">B{{ (seed * 7 + loop.index * 131) % 90000 + 10000 }}</td><td>{{ "%02d" % ((loop.index * 5) % 12 + 1) }}/{{ (inv.invoice_date.year + 2) % 100 }}</td><td class="r">{{ (li.rate * 5 / 4) | inr }}</td><td class="r b">{{ li.quantity | num }}</td><td>{{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td>{% if x.has_discount %}<td class="r">{{ li.discount | inr }}</td>{% endif %}<td class="r">{{ li.taxable_value | inr }}</td><td class="r">{{ li.gst_rate | pct(2) }}</td>{% if intra %}<td class="r">{{ li.cgst | inr }}</td><td class="r">{{ li.sgst | inr }}</td>{% else %}<td class="r">{{ li.igst | inr }}</td>{% endif %}{% if x.has_cess %}<td class="r">{{ li.cess | inr }}</td>{% endif %}</tr>{% endfor %}</tbody>
+</table>
+<div class="box" style="display:flex;margin-top:4px;break-inside:avoid">
+<div style="flex:1;padding:4px;border-right:1px solid #0b6e4f"><table class="dl"><tr class="g b"><td>HSN</td><td class="r">Taxable</td><td class="r">GST%</td><td class="r">Tax</td></tr>{% for r in hsn_rows %}<tr><td>{{ r.hsn }}</td><td class="r">{{ r.taxable | inr }}</td><td class="r">{{ r.rate | pct }}</td><td class="r">{{ r.tax | inr }}</td></tr>{% endfor %}</table>
+<div style="margin-top:4px">Rs. {{ inv.amount_in_words }}</div>
+<div class="dl" style="margin-top:3px">{% for t in x.terms %}{{ t }} {% endfor %}</div></div>
+<div style="width:34%;padding:4px"><table>
+<tr><td>Sub Total</td><td class="r">{{ inv.total_taxable | inr }}</td></tr>
+<tr><td>CGST</td><td class="r">{{ inv.total_cgst | inr }}</td></tr><tr><td>SGST</td><td class="r">{{ inv.total_sgst | inr }}</td></tr><tr><td>IGST</td><td class="r">{{ inv.total_igst | inr }}</td></tr>
+{% if x.has_cess %}<tr><td>Cess</td><td class="r">{{ inv.total_cess | inr }}</td></tr>{% endif %}
+<tr><td>Rounding</td><td class="r">{{ inv.round_off | inr }}</td></tr>
+<tr class="g b" style="font-size:13px"><td>NET PAYABLE</td><td class="r">{{ inv.grand_total | inr }}</td></tr></table>
+<div class="r" style="margin-top:18px">For {{ inv.supplier.name }}</div><div class="r" style="margin-top:16px">Authorised Signatory</div></div>
+</div>
+</body></html>

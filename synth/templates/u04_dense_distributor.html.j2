@@ -1,0 +1,27 @@
+{% from "_macros.html.j2" import head, qr_img %}
+{{ head("Tax Invoice", "
+@page{size:A4;margin:6mm}
+body{font-family:'PT Sans Narrow',sans-serif;font-size:8.5px;line-height:1.2}
+.f{border:1px solid #a40000}
+.f td,.f th{border:1px solid #a40000;padding:1.5px 3px;vertical-align:top}
+.f th{background:#a40000;color:#fff;font-size:8px}
+.rd{color:#a40000;font-weight:700}
+") }}
+<body>
+<table class="f"><tr>
+<td style="width:30%"><span class="rd">HSN SUMMARY</span><table>{% for r in hsn_rows %}<tr><td style="border:none;padding:0 2px">{{ r.hsn }}</td><td style="border:none;padding:0 2px" class="r">{{ r.rate | pct }}</td><td style="border:none;padding:0 2px" class="r">{{ r.taxable | inr }}</td></tr>{% endfor %}</table></td>
+<td class="c" style="width:40%"><div class="rd" style="font-size:15px">{{ inv.supplier.name }}</div><div>{{ inv.supplier.address }}</div><div>GSTIN {{ inv.supplier.gstin }} · FSSAI {{ seed % 90000000 + 10000000 }}{{ seed % 900000 + 100000 }} · {{ s.phone }}</div><div class="rd" style="margin-top:2px;font-size:11px">GST TAX INVOICE</div></td>
+<td style="width:30%">Inv No: <b>{{ inv.invoice_number }}</b><br>Inv Dt: <b>{{ inv.invoice_date | d("%d-%m-%y") }}</b><br>Beat: Route {{ seed % 20 + 1 }} · Salesman: {{ x.signatory.split()[0] }}<br>POS: {{ inv.place_of_supply | pos(0) }} · RCM: {{ "Y" if inv.reverse_charge else "N" }}<br>{{ qr_img(qr, 19) }}</td>
+</tr>
+<tr><td colspan="2"><span class="rd">Retailer:</span> <b>{{ inv.buyer.name }}</b> · {{ inv.buyer.address }} · GSTIN: {{ inv.buyer.gstin or "URD" }} · State Code: {{ inv.buyer.state_code }}</td><td>{% if inv.irn %}<span style="font-size:6.5px">IRN {{ inv.irn }}<br>Ack {{ x.ack_no }}</span>{% else %}Credit Days: {{ (x.due_date - inv.invoice_date).days }}{% endif %}</td></tr>
+</table>
+<table class="f" style="margin-top:2px"><thead><tr><th>#</th><th>Item Name</th><th>HSN</th><th>Qty</th><th>UOM</th><th>Rate</th>{% if x.has_discount %}<th>Sch.Disc</th>{% endif %}<th>Taxable</th><th>GST%</th>{% if intra %}<th>CGST</th><th>SGST</th>{% else %}<th>IGST</th>{% endif %}{% if x.has_cess %}<th>Cess</th>{% endif %}<th>Net Amt</th></tr></thead>
+<tbody>{% for li in inv.line_items %}<tr><td>{{ loop.index }}</td><td>{{ li.description }}</td><td>{{ li.hsn_sac }}</td><td class="r">{{ li.quantity | num }}</td><td>{{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td>{% if x.has_discount %}<td class="r">{{ li.discount | inr }}</td>{% endif %}<td class="r">{{ li.taxable_value | inr }}</td><td class="r">{{ li.gst_rate | pct }}</td>{% if intra %}<td class="r">{{ li.cgst | inr }}</td><td class="r">{{ li.sgst | inr }}</td>{% else %}<td class="r">{{ li.igst | inr }}</td>{% endif %}{% if x.has_cess %}<td class="r">{{ li.cess | inr }}</td>{% endif %}<td class="r">{{ (li.taxable_value + li.cgst + li.sgst + li.igst + li.cess) | inr }}</td></tr>{% endfor %}</tbody></table>
+<table class="f" style="margin-top:2px;break-inside:avoid"><tr>
+<td style="width:22%"><span class="rd">GRAND TOTAL</span><div style="font-size:15px" class="b">₹{{ inv.grand_total | inr }}</div>R/Off {{ inv.round_off | inr }}</td>
+<td style="width:30%">Taxable {{ inv.total_taxable | inr }}<br>CGST {{ inv.total_cgst | inr }} · SGST {{ inv.total_sgst | inr }}<br>IGST {{ inv.total_igst | inr }}{% if x.has_cess %} · Cess {{ inv.total_cess | inr }}{% endif %}</td>
+<td>{{ inv.amount_in_words }}<br><span style="font-size:7px">{{ x.terms | join(" ") }}</span></td>
+<td style="width:18%" class="c">For {{ inv.supplier.name }}<br><br>Auth. Sign.</td>
+</tr></table>
+<div style="font-size:7px;margin-top:2px">Bank: {{ x.bank.name }} {{ x.bank.account }} {{ x.bank.ifsc }} · Goods dispatched at buyer's risk · Computer generated invoice</div>
+</body></html>

@@ -1,0 +1,31 @@
+{% from "_macros.html.j2" import head, logo, qr_img %}
+{{ head("Tax Invoice", "
+@page{size:A4 landscape;margin:8mm}
+body{font-family:'Source Sans 3',sans-serif;font-size:9px}
+.hd td{padding:2px 6px;vertical-align:top}
+.items th{background:#333;color:#fff;padding:4px 3px;font-weight:600;font-size:8.5px;border:1px solid #333}
+.items td{border:1px solid #bbb;padding:3px}
+.tot td{border:1px solid #bbb;padding:3px 6px}
+") }}
+<body>
+<table class="hd" style="border:1.5px solid #333"><tr>
+<td style="width:7%">{{ logo(inv.supplier.name, x.accent, "outline", 52) }}</td>
+<td style="width:38%"><div class="b" style="font-size:14px">{{ inv.supplier.name }}</div><div>{{ inv.supplier.address }}</div><div>GSTIN: <b>{{ inv.supplier.gstin }}</b> · State: {{ s.state_name }} ({{ inv.supplier.state_code }}) · Ph: {{ s.phone }}</div></td>
+<td style="width:20%;border-left:1px solid #333" class="c"><div style="font-size:17px;font-weight:700">TAX INVOICE</div><div>{{ x.copy_label or "" }}</div><div style="margin-top:3px">Invoice No: <b>{{ inv.invoice_number }}</b></div><div>Date: <b>{{ inv.invoice_date | d("%d-%b-%Y") }}</b></div></td>
+<td style="width:25%;border-left:1px solid #333">Bill To: <b>{{ inv.buyer.name }}</b><br>{{ inv.buyer.address }}<br>GSTIN: {{ inv.buyer.gstin or "-" }}<br>Place of Supply: {{ inv.place_of_supply | pos(0) }} · Reverse Charge: {{ "Yes" if inv.reverse_charge else "No" }}</td>
+<td style="width:10%;border-left:1px solid #333" class="c">{{ qr_img(qr, 26) }}</td>
+</tr></table>
+{% if inv.irn %}<div style="margin:3px 0">IRN: <span class="mono">{{ inv.irn }}</span> &nbsp;&nbsp; Ack No.: {{ x.ack_no }} &nbsp;&nbsp; Ack Date: {{ x.ack_date | d("%d-%b-%Y %H:%M") }}{% if x.eway_bill %} &nbsp;&nbsp; E-Way Bill: {{ x.eway_bill }}{% endif %}</div>{% endif %}
+<table class="items" style="margin-top:4px">
+<thead><tr><th>#</th><th>Item Description</th><th>HSN/SAC</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Gross Amt</th><th>Discount</th><th>Taxable Value</th>
+<th>CGST %</th><th>CGST Amt</th><th>SGST %</th><th>SGST Amt</th><th>IGST %</th><th>IGST Amt</th><th>Cess</th><th>Line Total</th></tr></thead>
+<tbody>{% for li in inv.line_items %}<tr><td class="c">{{ loop.index }}</td><td>{{ li.description }}</td><td class="c">{{ li.hsn_sac }}</td><td class="r">{{ li.quantity | num }}</td><td class="c">{{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td><td class="r">{{ (li.quantity * li.rate) | inr }}</td><td class="r">{{ (li.discount or 0) | inr }}</td><td class="r b">{{ li.taxable_value | inr }}</td>
+<td class="c">{{ (li.gst_rate / 2) | pct(1) if intra else "-" }}</td><td class="r">{{ li.cgst | inr }}</td><td class="c">{{ (li.gst_rate / 2) | pct(1) if intra else "-" }}</td><td class="r">{{ li.sgst | inr }}</td><td class="c">{{ li.gst_rate | pct if not intra else "-" }}</td><td class="r">{{ li.igst | inr }}</td><td class="r">{{ li.cess | inr }}</td><td class="r">{{ (li.taxable_value + li.cgst + li.sgst + li.igst + li.cess) | inr }}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="b"><td colspan="8" class="r">Totals</td><td class="r">{{ inv.total_taxable | inr }}</td><td></td><td class="r">{{ inv.total_cgst | inr }}</td><td></td><td class="r">{{ inv.total_sgst | inr }}</td><td></td><td class="r">{{ inv.total_igst | inr }}</td><td class="r">{{ inv.total_cess | inr }}</td><td class="r">{{ (inv.grand_total - inv.round_off) | inr }}</td></tr></tfoot>
+</table>
+<table style="margin-top:5px"><tr>
+<td style="width:60%;vertical-align:top"><b>Amount in Words:</b> {{ inv.amount_in_words }}<br><br><b>Bank Details:</b> {{ x.bank.name }} | A/c: {{ x.bank.account }} | IFSC: {{ x.bank.ifsc }}<br><br><span style="font-size:8px">{% for t in x.terms %}{{ t }} {% endfor %}</span></td>
+<td style="vertical-align:top"><table class="tot"><tr><td>Round Off</td><td class="r">{{ inv.round_off | inr }}</td></tr><tr class="b" style="font-size:12px"><td>Grand Total (₹)</td><td class="r">{{ inv.grand_total | inr }}</td></tr></table>
+<div class="r" style="margin-top:22px">For {{ inv.supplier.name }}<br><br><br>Authorised Signatory</div></td>
+</tr></table>
+</body></html>

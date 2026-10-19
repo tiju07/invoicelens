@@ -1,0 +1,51 @@
+{% from "_macros.html.j2" import head, qr_img, upi_img %}
+{{ head("Tax Invoice", "
+@page{size:80mm 297mm;margin:4mm 3mm}
+body{font-family:'IBM Plex Mono',monospace;font-size:8.5px;line-height:1.35}
+.hr{border-top:1px dashed #000;margin:3px 0}
+td{vertical-align:top}
+") }}
+<body>
+<div class="c b" style="font-size:11px">{{ inv.supplier.name }}</div>
+<div class="c">{{ inv.supplier.address }}</div>
+<div class="c">GSTIN:{{ inv.supplier.gstin }}</div>
+<div class="c">Ph:{{ s.phone }}</div>
+<div class="hr"></div><div class="c b">TAX INVOICE</div><div class="hr"></div>
+<div>Bill No : {{ inv.invoice_number }}</div>
+<div>Date    : {{ inv.invoice_date | d("%d/%m/%Y") }}</div>
+<div>POS     : {{ inv.place_of_supply | pos(0) }}</div>
+<div>RCM     : {{ "Yes" if inv.reverse_charge else "No" }}</div>
+<div class="hr"></div>
+<div>Customer: {{ inv.buyer.name }}</div>
+<div>{{ inv.buyer.address }}</div>
+{% if inv.buyer.gstin %}<div>GSTIN:{{ inv.buyer.gstin }}</div>{% endif %}
+<div>State Code: {{ inv.buyer.state_code }}</div>
+{% if inv.irn %}<div style="word-break:break-all">IRN:{{ inv.irn }}</div>{% endif %}
+<div class="hr"></div>
+<table><tr class="b"><td>Item</td><td class="r">Qty</td><td class="r">Rate</td><td class="r">Amt</td></tr></table>
+<div class="hr"></div>
+{% for li in inv.line_items %}
+<div>{{ loop.index }}.{{ li.description }}</div>
+<table><tr><td>HSN:{{ li.hsn_sac }}</td><td class="r">{{ li.quantity | num }}{{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td><td class="r">{{ li.taxable_value | inr }}</td></tr></table>
+{% if li.discount %}<div class="r">Disc: -{{ li.discount | inr }}</div>{% endif %}
+<div class="r">GST {{ li.gst_rate | pct }}: {% if intra %}C {{ li.cgst | inr }} S {{ li.sgst | inr }}{% else %}I {{ li.igst | inr }}{% endif %}{% if li.cess %} Cess {{ li.cess | inr }}{% endif %}</div>
+{% endfor %}
+<div class="hr"></div>
+<table>
+<tr><td>Taxable Amt</td><td class="r">{{ inv.total_taxable | inr }}</td></tr>
+<tr><td>CGST</td><td class="r">{{ inv.total_cgst | inr }}</td></tr>
+<tr><td>SGST</td><td class="r">{{ inv.total_sgst | inr }}</td></tr>
+<tr><td>IGST</td><td class="r">{{ inv.total_igst | inr }}</td></tr>
+{% if x.has_cess %}<tr><td>Cess</td><td class="r">{{ inv.total_cess | inr }}</td></tr>{% endif %}
+<tr><td>Round Off</td><td class="r">{{ inv.round_off | inr }}</td></tr>
+</table>
+<div class="hr"></div>
+<table><tr class="b" style="font-size:11px"><td>TOTAL</td><td class="r">Rs.{{ inv.grand_total | inr }}</td></tr></table>
+<div class="hr"></div>
+<div>{{ inv.amount_in_words }}</div>
+<div class="hr"></div>
+<div class="c">{{ qr_img(qr, 30) }}</div>
+<div class="c">{{ upi_img(upi, 26, "Pay via UPI") }}</div>
+<div class="c">Thank you! Visit again.</div>
+<div class="c" style="font-size:7.5px">{{ x.terms[0] }}</div>
+</body></html>

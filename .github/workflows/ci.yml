@@ -29,6 +29,23 @@ jobs:
       - run: uv run mypy .
       - run: uv run pytest -q # testcontainers starts Postgres + Redis on the runner's Docker
 
+  synth:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: synth
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy .
+      - run: uv run pytest -q # includes rendering all 25 templates and checking printed labels
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

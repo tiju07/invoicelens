@@ -1,0 +1,32 @@
+{% from "_macros.html.j2" import head, qr_img %}
+{{ head("Invoice", "
+@page{size:A4;margin:0}
+body{font-family:'Oswald','Inter',sans-serif;font-size:9.5px}
+.ban{background:#111;color:#f5f5f5;padding:12mm 12mm 10mm;display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.big{font-size:30px;font-weight:600;color:#f0b429;line-height:1}
+.pad{padding:0 12mm}
+.row{display:grid;grid-template-columns:3fr 1fr 1fr 1fr 1.2fr 1fr 1.2fr;gap:4px;padding:5px 0;border-bottom:1px solid #ddd;font-family:'Inter';font-size:8.5px}
+.row.h{font-family:'Oswald';font-size:9px;color:#666;border-bottom:2px solid #111;text-transform:uppercase}
+.k{color:#888;font-size:8px;text-transform:uppercase;letter-spacing:1px}
+") }}
+<body>
+<div class="ban">
+<div><div class="k" style="color:#aaa">Invoice from</div><div style="font-size:20px">{{ inv.supplier.name }}</div><div style="font-family:Inter;font-size:8.5px;opacity:.85">{{ inv.supplier.address }}<br>GSTIN {{ inv.supplier.gstin }} · {{ s.phone }}</div></div>
+<div style="text-align:right"><div class="k" style="color:#aaa">Amount due</div><div class="big">₹{{ inv.grand_total | inr }}</div><div style="font-family:Inter;font-size:8.5px;margin-top:4px">Invoice {{ inv.invoice_number }} · issued {{ inv.invoice_date | d("%d %b %Y") }}</div></div>
+</div>
+<div class="pad" style="display:grid;grid-template-columns:1.3fr 1fr auto;gap:12px;margin-top:10px;font-family:Inter;font-size:8.5px">
+<div><div class="k">Bill to</div><b style="font-size:10px">{{ inv.buyer.name }}</b><br>{{ inv.buyer.address }}<br>GSTIN {{ inv.buyer.gstin or "N/A" }} · State code {{ inv.buyer.state_code }}</div>
+<div><div class="k">Supply</div>Place of supply: {{ inv.place_of_supply | pos(3) }}<br>Reverse charge: {{ "Yes" if inv.reverse_charge else "No" }}<br>Due by {{ x.due_date | d("%d %b %Y") }}{% if inv.irn %}<br>Ack {{ x.ack_no }}{% endif %}</div>
+<div>{{ qr_img(qr, 24) }}</div>
+</div>
+{% if inv.irn %}<div class="pad" style="font-family:Inter;font-size:7.5px;margin-top:4px;color:#555">IRN {{ inv.irn }}</div>{% endif %}
+<div class="pad" style="margin-top:10px">
+<div class="row h"><div>Item / HSN-SAC</div><div style="text-align:right">Qty</div><div style="text-align:right">Rate</div><div style="text-align:right">Disc.</div><div style="text-align:right">Taxable</div><div style="text-align:right">GST</div><div style="text-align:right">Tax amount</div></div>
+{% for li in inv.line_items %}<div class="row" style="break-inside:avoid"><div>{{ li.description }}<br><span style="color:#888">HSN/SAC {{ li.hsn_sac }}</span></div><div style="text-align:right">{{ li.quantity | num }} {{ li.unit }}</div><div style="text-align:right">{{ li.rate | inr }}</div><div style="text-align:right">{{ (li.discount or 0) | inr }}</div><div style="text-align:right">{{ li.taxable_value | inr }}</div><div style="text-align:right">{{ li.gst_rate | pct }}</div><div style="text-align:right">{% if intra %}CGST {{ li.cgst | inr }}<br>SGST {{ li.sgst | inr }}{% else %}IGST {{ li.igst | inr }}{% endif %}{% if li.cess %}<br>Cess {{ li.cess | inr }}{% endif %}</div></div>{% endfor %}
+</div>
+<div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px;font-family:Inter;font-size:8.5px;break-inside:avoid">
+<div><div class="k">In words</div>{{ inv.amount_in_words }}<div class="k" style="margin-top:6px">Remit to</div>{{ x.bank.name }} · A/c {{ x.bank.account }} · IFSC {{ x.bank.ifsc }}</div>
+<div><table><tr><td>Taxable value</td><td class="r">{{ inv.total_taxable | inr }}</td></tr><tr><td>Central tax (CGST)</td><td class="r">{{ inv.total_cgst | inr }}</td></tr><tr><td>State tax (SGST)</td><td class="r">{{ inv.total_sgst | inr }}</td></tr><tr><td>Integrated tax (IGST)</td><td class="r">{{ inv.total_igst | inr }}</td></tr>{% if x.has_cess %}<tr><td>Cess</td><td class="r">{{ inv.total_cess | inr }}</td></tr>{% endif %}<tr><td>Rounding adj.</td><td class="r">{{ inv.round_off | inr }}</td></tr><tr style="font-family:Oswald;font-size:14px"><td>Total</td><td class="r">₹{{ inv.grand_total | inr }}</td></tr></table></div>
+</div>
+<div class="pad" style="margin-top:16px;font-family:Inter;font-size:7.5px;color:#777">{{ x.terms | join(" · ") }} — Authorised signatory, {{ inv.supplier.name }}</div>
+</body></html>

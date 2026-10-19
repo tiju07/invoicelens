@@ -1,0 +1,41 @@
+{% from "_macros.html.j2" import head, logo, stamp, qr_img, upi_img %}
+{{ head("कर बीजक / Tax Invoice", "
+@page{size:A4;margin:10mm}
+body{font-family:'Noto Sans Devanagari','Source Sans 3',sans-serif;font-size:9.5px}
+.frame{border:2px solid #b5651d;padding:6px}
+.hi{font-family:'Noto Sans Devanagari';color:#7a3e0b}
+.t th{background:#fbe9d7;border:1px solid #b5651d;padding:3px;font-size:8.5px}
+.t td{border:1px solid #d9a77a;padding:3px}
+") }}
+<body><div class="frame">
+<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #b5651d;padding-bottom:5px">
+  {{ logo(inv.supplier.name, "#b5651d", "hex", 50) }}
+  <div class="c"><div class="hi" style="font-size:17px;font-weight:700">कर बीजक</div><div style="font-size:14px;font-weight:700;letter-spacing:2px">TAX INVOICE</div><div style="font-size:8px">{{ x.copy_label or "" }}</div></div>
+  <div class="r" style="font-size:8.5px">{{ qr_img(qr, 24) }}</div>
+</div>
+<div class="c" style="margin-top:4px"><div style="font-size:15px;font-weight:800;color:#7a3e0b">{{ inv.supplier.name }}</div><div>{{ inv.supplier.address }}</div><div><span class="hi">जीएसटीआईएन</span> / GSTIN: <b class="mono">{{ inv.supplier.gstin }}</b> &nbsp;|&nbsp; <span class="hi">फ़ोन</span>: {{ s.phone }}</div></div>
+<table class="t" style="margin-top:6px"><tr>
+<td style="width:50%;vertical-align:top"><span class="hi">क्रेता</span> / Buyer:<br><b>{{ inv.buyer.name }}</b><br>{{ inv.buyer.address }}<br>GSTIN: {{ inv.buyer.gstin or "N.A." }}<br><span class="hi">राज्य कोड</span> / State Code: {{ inv.buyer.state_code }}</td>
+<td style="vertical-align:top"><span class="hi">बीजक संख्या</span> / Invoice No.: <b>{{ inv.invoice_number }}</b><br><span class="hi">दिनांक</span> / Date: <b>{{ inv.invoice_date | d("%d.%m.%Y") }}</b><br><span class="hi">आपूर्ति का स्थान</span> / Place of Supply: {{ inv.place_of_supply | pos(1) }}<br><span class="hi">रिवर्स चार्ज</span> / Reverse Charge: {{ "हाँ / Yes" if inv.reverse_charge else "नहीं / No" }}{% if x.vehicle_no %}<br>Vehicle No.: {{ x.vehicle_no }}{% endif %}</td>
+</tr></table>
+{% if inv.irn %}<div style="font-size:8px;margin-top:3px">IRN: <span class="mono">{{ inv.irn }}</span> · Ack No.: {{ x.ack_no }} · Ack Date: {{ x.ack_date | d("%d.%m.%Y") }}</div>{% endif %}
+<table class="t" style="margin-top:6px">
+<thead><tr><th>क्र.<br>S.No.</th><th><span class="hi">विवरण</span><br>Description</th><th>HSN/SAC</th><th><span class="hi">मात्रा</span><br>Qty</th><th>Unit</th><th><span class="hi">दर</span><br>Rate (₹)</th>{% if x.has_discount %}<th>Discount (₹)</th>{% endif %}<th><span class="hi">कर योग्य मूल्य</span><br>Taxable (₹)</th><th>GST %</th>{% if intra %}<th>CGST (₹)</th><th>SGST (₹)</th>{% else %}<th>IGST (₹)</th>{% endif %}{% if x.has_cess %}<th>Cess (₹)</th>{% endif %}</tr></thead>
+<tbody>{% for li in inv.line_items %}<tr><td class="c">{{ loop.index }}</td><td>{{ li.description }}</td><td class="c">{{ li.hsn_sac }}</td><td class="r">{{ li.quantity | num }}</td><td class="c">{{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td>{% if x.has_discount %}<td class="r">{{ li.discount | inr }}</td>{% endif %}<td class="r">{{ li.taxable_value | inr }}</td><td class="c">{{ li.gst_rate | pct }}</td>{% if intra %}<td class="r">{{ li.cgst | inr }}</td><td class="r">{{ li.sgst | inr }}</td>{% else %}<td class="r">{{ li.igst | inr }}</td>{% endif %}{% if x.has_cess %}<td class="r">{{ li.cess | inr }}</td>{% endif %}</tr>{% endfor %}</tbody>
+</table>
+<div style="display:flex;gap:8px;margin-top:6px;break-inside:avoid">
+<div style="flex:1"><div><span class="hi">राशि शब्दों में</span> / Amount in words:</div><div class="b">{{ inv.amount_in_words }}</div>
+<div style="margin-top:6px;font-size:8.5px"><b>Bank:</b> {{ x.bank.name }}, A/c {{ x.bank.account }}, IFSC {{ x.bank.ifsc }}</div>
+<div style="margin-top:4px">{{ upi_img(upi, 20) }}</div></div>
+<table class="t" style="width:42%">
+<tr><td><span class="hi">कुल कर योग्य</span> Total Taxable</td><td class="r">{{ inv.total_taxable | inr }}</td></tr>
+{% if intra %}<tr><td>CGST</td><td class="r">{{ inv.total_cgst | inr }}</td></tr><tr><td>SGST</td><td class="r">{{ inv.total_sgst | inr }}</td></tr>{% else %}<tr><td>IGST</td><td class="r">{{ inv.total_igst | inr }}</td></tr>{% endif %}
+{% if x.has_cess %}<tr><td>Cess</td><td class="r">{{ inv.total_cess | inr }}</td></tr>{% endif %}
+<tr><td><span class="hi">पूर्णांकन</span> Round Off</td><td class="r">{{ inv.round_off | inr }}</td></tr>
+<tr style="background:#fbe9d7"><td class="b"><span class="hi">कुल योग</span> Grand Total</td><td class="r b" style="font-size:12px">₹ {{ inv.grand_total | inr }}</td></tr>
+</table></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px;align-items:flex-end;break-inside:avoid">
+<div style="font-size:8px">{% for t in x.terms %}{{ loop.index }}. {{ t }}<br>{% endfor %}</div>
+<div class="c">{{ stamp(inv.supplier.name, s.city, "#7a3e0b", 6, 84) }}<div><span class="hi">प्राधिकृत हस्ताक्षरकर्ता</span><br>Authorised Signatory</div></div>
+</div>
+</div></body></html>

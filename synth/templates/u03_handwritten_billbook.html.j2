@@ -1,0 +1,31 @@
+{% from "_macros.html.j2" import head, stamp %}
+{{ head("Bill", "
+@page{size:A4;margin:10mm}
+body{font-family:'Roboto',sans-serif;font-size:9px;color:#2e3a8c}
+.hw{font-family:'Caveat',cursive;font-size:15px;color:#1b2a6b;line-height:1}
+.pre{color:#2e3a8c}
+.line{border-bottom:1px dotted #2e3a8c;display:inline-block;min-width:60px;padding:0 4px}
+.items th{border:1px solid #2e3a8c;padding:2px;font-size:8px}
+.items td{border-left:1px solid #2e3a8c;border-right:1px solid #2e3a8c;padding:1px 3px;height:20px}
+.items tbody tr:last-child td{border-bottom:1px solid #2e3a8c}
+") }}
+<body style="background:#f4f6ff">
+<div style="border:2px solid #2e3a8c;padding:6px">
+<div class="c pre" style="font-family:'Oswald';font-size:21px;letter-spacing:1px">{{ inv.supplier.name | upper }}</div>
+<div class="c pre" style="font-size:8px">{{ inv.supplier.address }} · Mob. {{ s.phone }}</div>
+<div class="c pre b" style="font-size:8.5px">GSTIN : {{ inv.supplier.gstin }}</div>
+<div class="c" style="margin-top:3px"><span style="border:1px solid #2e3a8c;padding:1px 10px;border-radius:8px" class="pre">TAX INVOICE / CASH-CREDIT MEMO</span></div>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:6px" class="pre"><span>No. <span class="hw line">{{ inv.invoice_number }}</span></span><span>Date <span class="hw line">{{ inv.invoice_date | d("%d/%m/%y") }}</span></span></div>
+<div class="pre" style="margin-top:4px">M/s. <span class="hw line" style="min-width:420px">{{ inv.buyer.name }}</span></div>
+<div class="pre" style="margin-top:2px">Address <span class="hw line" style="min-width:400px;font-size:13px">{{ inv.buyer.address }}</span></div>
+<div class="pre" style="margin-top:2px">GSTIN <span class="hw line">{{ inv.buyer.gstin or "—" }}</span> State Code <span class="hw line">{{ inv.buyer.state_code }}</span> Place of Supply <span class="hw line">{{ inv.place_of_supply | pos(4) }}</span> Rev. Charge <span class="hw line">{{ "Yes" if inv.reverse_charge else "No" }}</span></div>
+{% if inv.irn %}<div class="pre" style="margin-top:2px;font-size:7px">IRN (printed sticker): {{ inv.irn }}</div>{% endif %}
+<table class="items" style="margin-top:6px"><thead><tr><th>Sr.</th><th>Particulars</th><th>HSN</th><th>Qty</th><th>Rate</th>{% if x.has_discount %}<th>Disc.</th>{% endif %}<th>Amount</th><th>GST%</th>{% if intra %}<th>CGST</th><th>SGST</th>{% else %}<th>IGST</th>{% endif %}{% if x.has_cess %}<th>Cess</th>{% endif %}</tr></thead>
+<tbody>{% for li in inv.line_items %}<tr class="hw"><td class="c">{{ loop.index }}</td><td style="font-size:14px">{{ li.description }}</td><td>{{ li.hsn_sac }}</td><td class="r nw">{{ li.quantity | num }} {{ li.unit | lower }}</td><td class="r">{{ li.rate | inr }}</td>{% if x.has_discount %}<td class="r">{{ li.discount | inr }}</td>{% endif %}<td class="r">{{ li.taxable_value | inr }}</td><td class="c">{{ li.gst_rate | pct }}</td>{% if intra %}<td class="r">{{ li.cgst | inr }}</td><td class="r">{{ li.sgst | inr }}</td>{% else %}<td class="r">{{ li.igst | inr }}</td>{% endif %}{% if x.has_cess %}<td class="r">{{ li.cess | inr }}</td>{% endif %}</tr>{% endfor %}
+{% for _ in range([0, 6 - inv.line_items | length] | max) %}<tr><td></td><td></td><td></td><td></td><td></td>{% if x.has_discount %}<td></td>{% endif %}<td></td><td></td>{% if intra %}<td></td><td></td>{% else %}<td></td>{% endif %}{% if x.has_cess %}<td></td>{% endif %}</tr>{% endfor %}</tbody></table>
+<div style="display:flex;justify-content:space-between;margin-top:4px;break-inside:avoid">
+<div class="pre" style="width:52%">Rupees <span class="hw" style="font-size:14px">{{ inv.amount_in_words }}</span><div style="margin-top:8px;font-size:7.5px">{% for t in x.terms %}{{ t }} {% endfor %}</div></div>
+<table class="pre" style="width:44%"><tr><td>Total</td><td class="r hw">{{ inv.total_taxable | inr }}</td></tr><tr><td>CGST</td><td class="r hw">{{ inv.total_cgst | inr }}</td></tr><tr><td>SGST</td><td class="r hw">{{ inv.total_sgst | inr }}</td></tr><tr><td>IGST</td><td class="r hw">{{ inv.total_igst | inr }}</td></tr>{% if x.has_cess %}<tr><td>Cess</td><td class="r hw">{{ inv.total_cess | inr }}</td></tr>{% endif %}<tr><td>R/O</td><td class="r hw">{{ inv.round_off | inr }}</td></tr><tr><td class="b">G. Total</td><td class="r hw" style="font-size:19px;border-top:1px solid #2e3a8c">{{ inv.grand_total | inr }}</td></tr></table></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;break-inside:avoid" class="pre"><span>Customer's Signature</span><div class="c">{{ stamp(inv.supplier.name, s.city, "#3949ab", -14, 80) }}<div>For {{ inv.supplier.name }}</div></div></div>
+</body></html>

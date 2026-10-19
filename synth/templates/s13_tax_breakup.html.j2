@@ -1,0 +1,29 @@
+{% from "_macros.html.j2" import head, logo, qr_img %}
+{{ head("Invoice", "
+@page{size:A4;margin:12mm}
+body{font-family:'Open Sans',sans-serif;font-size:9px;color:#222}
+.hdr{display:flex;justify-content:space-between;border-bottom:4px solid " ~ x.accent ~ ";padding-bottom:6px}
+.items th{text-align:left;background:" ~ x.accent ~ ";color:#fff;padding:4px;font-weight:600}
+.items td{padding:4px;border-bottom:1px solid #ddd}
+.brk th{background:#eee;padding:3px;border:1px solid #ccc;font-size:8px}
+.brk td{border:1px solid #ccc;padding:3px}
+") }}
+<body>
+<div class="hdr"><div style="display:flex;gap:10px">{{ logo(inv.supplier.name, x.accent, "square", 42) }}<div><div class="b" style="font-size:14px">{{ inv.supplier.name }}</div><div style="max-width:300px">{{ inv.supplier.address }}</div></div></div>
+<div class="r"><div style="font-size:18px;font-weight:800;color:{{ x.accent }}">INVOICE</div><div>GST Reg. No. {{ inv.supplier.gstin }}</div><div>{{ s.email }}</div></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:8px">
+<div><div style="color:#888">CUSTOMER</div><div class="b">{{ inv.buyer.name }}</div><div style="max-width:300px">{{ inv.buyer.address }}</div><div>GST No. {{ inv.buyer.gstin or "-" }} (State {{ inv.buyer.state_code }})</div></div>
+<table style="width:auto"><tr><td style="color:#888;padding-right:8px">Invoice No.</td><td class="b">{{ inv.invoice_number }}</td></tr><tr><td style="color:#888">Date</td><td>{{ inv.invoice_date | d("%b %d, %Y") }}</td></tr><tr><td style="color:#888">Supply to</td><td>{{ inv.place_of_supply | pos(4) }} ({{ inv.place_of_supply[:2] }})</td></tr><tr><td style="color:#888">RCM</td><td>{{ "Applicable" if inv.reverse_charge else "Not applicable" }}</td></tr></table>
+{% if qr %}<div>{{ qr_img(qr, 24) }}</div>{% endif %}
+</div>
+{% if inv.irn %}<div style="margin-top:4px;color:#555">IRN {{ inv.irn }} | Ack {{ x.ack_no }}</div>{% endif %}
+<table class="items" style="margin-top:8px"><thead><tr><th>No.</th><th>Item</th><th>HSN/SAC</th><th style="text-align:right">Quantity</th><th style="text-align:right">Price</th>{% if x.has_discount %}<th style="text-align:right">Discount</th>{% endif %}<th style="text-align:right">GST Rate</th><th style="text-align:right">Taxable Amount</th></tr></thead>
+<tbody>{% for li in inv.line_items %}<tr><td>{{ loop.index }}</td><td>{{ li.description }}</td><td>{{ li.hsn_sac }}</td><td class="r">{{ li.quantity | num }} {{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td>{% if x.has_discount %}<td class="r">{{ li.discount | inr }}</td>{% endif %}<td class="r">{{ li.gst_rate | pct }}</td><td class="r">{{ li.taxable_value | inr }}</td></tr>{% endfor %}</tbody></table>
+<div style="margin-top:10px;break-inside:avoid"><div class="b" style="margin-bottom:3px">Tax breakup (per item)</div>
+<table class="brk"><tr><th>No.</th><th>HSN/SAC</th><th>Taxable</th>{% if intra %}<th>CGST</th><th>SGST</th>{% else %}<th>IGST</th>{% endif %}{% if x.has_cess %}<th>Cess</th>{% endif %}<th>Total Tax</th></tr>
+{% for li in inv.line_items %}<tr><td>{{ loop.index }}</td><td>{{ li.hsn_sac }}</td><td class="r">{{ li.taxable_value | inr }}</td>{% if intra %}<td class="r">{{ li.cgst | inr }}</td><td class="r">{{ li.sgst | inr }}</td>{% else %}<td class="r">{{ li.igst | inr }}</td>{% endif %}{% if x.has_cess %}<td class="r">{{ li.cess | inr }}</td>{% endif %}<td class="r">{{ (li.cgst + li.sgst + li.igst + li.cess) | inr }}</td></tr>{% endfor %}
+<tr class="b"><td colspan="2">Total</td><td class="r">{{ inv.total_taxable | inr }}</td>{% if intra %}<td class="r">{{ inv.total_cgst | inr }}</td><td class="r">{{ inv.total_sgst | inr }}</td>{% else %}<td class="r">{{ inv.total_igst | inr }}</td>{% endif %}{% if x.has_cess %}<td class="r">{{ inv.total_cess | inr }}</td>{% endif %}<td class="r">{{ (total_tax + inv.total_cess) | inr }}</td></tr></table></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px;break-inside:avoid"><div style="width:55%">{{ inv.amount_in_words }}<br><br><span style="color:#888">Payment:</span> {{ x.payment_mode }} · {{ x.bank.name }} A/c {{ x.bank.account }} IFSC {{ x.bank.ifsc }}</div>
+<div style="width:38%;background:#f4f4f4;padding:8px"><div style="display:flex;justify-content:space-between"><span>Rounding</span><span>{{ inv.round_off | inr }}</span></div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin-top:4px"><span>Amount Due</span><span>₹{{ inv.grand_total | inr }}</span></div></div></div>
+<div class="r" style="margin-top:30px">for {{ inv.supplier.name }} — Authorised Signatory</div>
+</body></html>

@@ -1,0 +1,29 @@
+{% from "_macros.html.j2" import head, stamp, qr_img %}
+{{ head("Tax Invoice cum Delivery Challan", "
+@page{size:A4;margin:9mm}
+body{font-family:'Roboto',sans-serif;font-size:9px}
+.t td,.t th{border:1px solid #444;padding:3px}
+.t th{background:#e7ecef;font-size:8.5px}
+.lbl{font-size:7.5px;color:#555;display:block}
+") }}
+<body>
+<table class="t"><tr><td colspan="4" class="c" style="background:#263238;color:#fff;font-size:13px;font-weight:700;letter-spacing:1px">TAX INVOICE CUM DELIVERY CHALLAN</td></tr>
+<tr><td colspan="2" rowspan="2" style="width:50%"><span class="b" style="font-size:12.5px">{{ inv.supplier.name }}</span><br>{{ inv.supplier.address }}<br>GSTIN: {{ inv.supplier.gstin }} &nbsp; PAN: {{ s.pan }}<br>Contact: {{ s.phone }}</td>
+<td><span class="lbl">Invoice No.</span><b>{{ inv.invoice_number }}</b></td><td><span class="lbl">Date of Invoice</span><b>{{ inv.invoice_date | d("%d-%m-%Y") }}</b></td></tr>
+<tr><td><span class="lbl">Challan No.</span>DC-{{ seed % 9000 + 100 }}</td><td><span class="lbl">Date &amp; Time of Supply</span>{{ inv.invoice_date | d("%d-%m-%Y") }}</td></tr>
+<tr><td colspan="2"><span class="lbl">Billed to</span><b>{{ inv.buyer.name }}</b><br>{{ inv.buyer.address }}<br>GSTIN: {{ inv.buyer.gstin or "N/A" }}<br>State Code: {{ inv.buyer.state_code }}</td>
+<td colspan="2"><span class="lbl">Consignee / Site address</span>{% if x.ship_to_same %}As per billing address{% else %}Project site, {{ b.city }}, {{ b.state_name }}{% endif %}<br><span class="lbl" style="margin-top:3px">Place of Supply</span>{{ inv.place_of_supply | pos(2) }}<br><span class="lbl">Reverse Charge (Y/N)</span>{{ "Y" if inv.reverse_charge else "N" }}</td></tr>
+<tr><td><span class="lbl">Transport</span>{{ x.transport or "-" }}</td><td><span class="lbl">Vehicle No.</span>{{ x.vehicle_no or "-" }}</td><td><span class="lbl">E-Way Bill No.</span>{{ x.eway_bill or "-" }}</td><td><span class="lbl">PO / Work Order</span>{{ x.po_no or "-" }}</td></tr>
+{% if inv.irn %}<tr><td colspan="3"><span class="lbl">IRN</span><span class="mono">{{ inv.irn }}</span><br><span class="lbl">Ack No. / Date</span>{{ x.ack_no }} / {{ x.ack_date | d("%d-%m-%Y") }}</td><td class="c">{{ qr_img(qr, 24) }}</td></tr>{% endif %}
+</table>
+<table class="t" style="margin-top:4px"><thead><tr><th>S.No.</th><th>Description of Material</th><th>HSN</th><th>Qty</th><th>Unit</th><th>Rate (₹)</th>{% if x.has_discount %}<th>Disc. (₹)</th>{% endif %}<th>Taxable Value (₹)</th><th>GST Rate</th>{% if intra %}<th>CGST (₹)</th><th>SGST (₹)</th>{% else %}<th>IGST (₹)</th>{% endif %}{% if x.has_cess %}<th>Cess (₹)</th>{% endif %}</tr></thead>
+<tbody>{% for li in inv.line_items %}<tr><td class="c">{{ loop.index }}</td><td>{{ li.description }}</td><td class="c">{{ li.hsn_sac }}</td><td class="r">{{ li.quantity | num }}</td><td class="c">{{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td>{% if x.has_discount %}<td class="r">{{ li.discount | inr }}</td>{% endif %}<td class="r">{{ li.taxable_value | inr }}</td><td class="c">{{ li.gst_rate | pct }}</td>{% if intra %}<td class="r">{{ li.cgst | inr }}</td><td class="r">{{ li.sgst | inr }}</td>{% else %}<td class="r">{{ li.igst | inr }}</td>{% endif %}{% if x.has_cess %}<td class="r">{{ li.cess | inr }}</td>{% endif %}</tr>{% endfor %}</tbody></table>
+<table class="t" style="margin-top:-1px;break-inside:avoid"><tr>
+<td rowspan="6" style="width:58%;vertical-align:top"><span class="lbl">Invoice value in words</span><b>{{ inv.amount_in_words }}</b><br><br><span class="lbl">Received the above goods in good condition</span><br><br>Receiver's Signature: ____________________</td>
+<td>Total Taxable Value</td><td class="r">{{ inv.total_taxable | inr }}</td></tr>
+<tr><td>Total CGST</td><td class="r">{{ inv.total_cgst | inr }}</td></tr><tr><td>Total SGST</td><td class="r">{{ inv.total_sgst | inr }}</td></tr><tr><td>Total IGST</td><td class="r">{{ inv.total_igst | inr }}</td></tr>
+<tr><td>Cess / Round Off</td><td class="r">{{ inv.total_cess | inr }} / {{ inv.round_off | inr }}</td></tr>
+<tr class="b" style="background:#e7ecef;font-size:11.5px"><td>Total Invoice Value</td><td class="r">₹ {{ inv.grand_total | inr }}</td></tr>
+</table>
+<div style="display:flex;justify-content:space-between;margin-top:8px;align-items:flex-end;break-inside:avoid"><div style="font-size:8px">{% for t in x.terms %}• {{ t }}<br>{% endfor %}</div><div class="c">For {{ inv.supplier.name }}{{ stamp(inv.supplier.name, s.city, "#1a237e", 14, 82) }}<br>Authorised Signatory</div></div>
+</body></html>

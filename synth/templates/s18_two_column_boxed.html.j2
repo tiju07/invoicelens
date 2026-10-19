@@ -1,0 +1,27 @@
+{% from "_macros.html.j2" import head, stamp, qr_img %}
+{{ head("Tax Invoice", "
+@page{size:A4;margin:10mm}
+body{font-family:'Source Sans 3',sans-serif;font-size:9.5px}
+.bx{border:1.5px solid #1f4e79;border-radius:3px;padding:6px}
+.h{background:#1f4e79;color:#fff;padding:2px 6px;font-weight:700;font-size:9px;margin:-6px -6px 4px}
+.items th{border:1px solid #1f4e79;background:#dce8f3;padding:3px}
+.items td{border:1px solid #9fb8cf;padding:3px}
+") }}
+<body>
+<div class="c" style="font-size:16px;font-weight:800;color:#1f4e79;letter-spacing:3px;margin-bottom:6px">TAX INVOICE</div>
+<div style="display:flex;gap:8px">
+<div class="bx" style="flex:1"><div class="h">SELLER</div><b style="font-size:11px">{{ inv.supplier.name }}</b><br>{{ inv.supplier.address }}<br>GSTIN : {{ inv.supplier.gstin }}<br>State : {{ s.state_name }} ({{ inv.supplier.state_code }})</div>
+<div class="bx" style="flex:1"><div class="h">BUYER</div><b style="font-size:11px">{{ inv.buyer.name }}</b><br>{{ inv.buyer.address }}<br>GSTIN : {{ inv.buyer.gstin or "-" }}<br>State : {{ b.state_name }} ({{ inv.buyer.state_code }})</div>
+</div>
+<div style="display:flex;gap:8px;margin-top:6px">
+<div class="bx" style="flex:2"><div class="h">INVOICE</div><table><tr><td>Invoice No.</td><td class="b">{{ inv.invoice_number }}</td><td>Invoice Date</td><td class="b">{{ inv.invoice_date | d("%d-%b-%Y") }}</td></tr><tr><td>Place of Supply</td><td>{{ inv.place_of_supply | pos(2) }}</td><td>Reverse Charge</td><td>{{ "Yes" if inv.reverse_charge else "No" }}</td></tr>{% if inv.irn %}<tr><td>IRN</td><td colspan="3" class="mono" style="font-size:8px">{{ inv.irn }}</td></tr><tr><td>Ack. No.</td><td>{{ x.ack_no }}</td><td>Ack. Date</td><td>{{ x.ack_date | d("%d-%b-%Y") }}</td></tr>{% endif %}</table></div>
+{% if qr %}<div class="bx c">{{ qr_img(qr, 25) }}</div>{% endif %}
+</div>
+<table class="items" style="margin-top:6px"><thead><tr><th>S.N.</th><th>Description</th><th>HSN/SAC</th><th>Qty.</th><th>Unit</th><th>Rate</th>{% if x.has_discount %}<th>Disc.</th>{% endif %}<th>Taxable Amt.</th><th>GST%</th>{% if intra %}<th>CGST Amt.</th><th>SGST Amt.</th>{% else %}<th>IGST Amt.</th>{% endif %}{% if x.has_cess %}<th>Cess Amt.</th>{% endif %}</tr></thead>
+<tbody>{% for li in inv.line_items %}<tr><td class="c">{{ loop.index }}</td><td>{{ li.description }}</td><td class="c">{{ li.hsn_sac }}</td><td class="r">{{ li.quantity | num }}</td><td class="c">{{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td>{% if x.has_discount %}<td class="r">{{ li.discount | inr }}</td>{% endif %}<td class="r">{{ li.taxable_value | inr }}</td><td class="c">{{ li.gst_rate | pct }}</td>{% if intra %}<td class="r">{{ li.cgst | inr }}</td><td class="r">{{ li.sgst | inr }}</td>{% else %}<td class="r">{{ li.igst | inr }}</td>{% endif %}{% if x.has_cess %}<td class="r">{{ li.cess | inr }}</td>{% endif %}</tr>{% endfor %}</tbody></table>
+<div style="display:flex;gap:8px;margin-top:6px;break-inside:avoid">
+<div class="bx" style="flex:1.4"><div class="h">AMOUNT IN WORDS</div>{{ inv.amount_in_words }}<div class="h" style="margin-top:8px">BANK</div>{{ x.bank.name }}, {{ x.bank.branch }}<br>A/c: {{ x.bank.account }} · IFSC: {{ x.bank.ifsc }}</div>
+<div class="bx" style="flex:1"><div class="h">SUMMARY</div><table><tr><td>Taxable Value</td><td class="r">{{ inv.total_taxable | inr }}</td></tr><tr><td>CGST</td><td class="r">{{ inv.total_cgst | inr }}</td></tr><tr><td>SGST</td><td class="r">{{ inv.total_sgst | inr }}</td></tr><tr><td>IGST</td><td class="r">{{ inv.total_igst | inr }}</td></tr>{% if x.has_cess %}<tr><td>Cess</td><td class="r">{{ inv.total_cess | inr }}</td></tr>{% endif %}<tr><td>Round Off</td><td class="r">{{ inv.round_off | inr }}</td></tr><tr class="b" style="font-size:12px;color:#1f4e79"><td>Grand Total</td><td class="r">{{ inv.grand_total | inr }}</td></tr></table></div>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:8px;break-inside:avoid"><div class="bx" style="width:55%;font-size:8.5px"><div class="h">TERMS</div>{% for t in x.terms %}{{ loop.index }}. {{ t }}<br>{% endfor %}</div><div class="c" style="width:40%">For {{ inv.supplier.name }}<div>{{ stamp(inv.supplier.name, s.city, "#1f4e79", -20, 78) }}</div>Authorised Signatory</div></div>
+</body></html>

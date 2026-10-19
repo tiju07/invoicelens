@@ -1,0 +1,55 @@
+[project]
+name = "invoicelens-synth"
+version = "0.1.0"
+description = "Synthetic Indian GST invoice generator (templates, rendering, augmentation)"
+authors = [
+    { name = "tiju" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "augraphy>=8.2.6",
+    "cryptography>=50.0.2",
+    "faker>=40.43.0",
+    "invoicelens-backend",
+    "jinja2>=3.1.6",
+    "opencv-python-headless>=5.0.0.93",
+    "pillow>=13.0.0",
+    "playwright>=1.64.0",
+    "pyjwt>=2.15.1",
+    "pypdfium2>=5.14.0",
+    "segno>=1.6.6",
+]
+
+
+[tool.uv.sources]
+invoicelens-backend = { path = "../backend", editable = true }
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["pytest>=9.1.1", "ruff>=0.17.1", "mypy>=2.4.0"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "BLE", "S", "RUF", "SIM", "PT"]
+ignore = ["RUF001", "S311"]  # S311: `random` is fine for synthetic data, not crypto
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"catalog.py" = ["E501"]  # one item per row reads better than wrapped rows
+"fonts.py" = ["E501"]
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+mypy_path = "../backend"
+plugins = ["pydantic.mypy"]
+untyped_calls_exclude = ["augraphy"]  # augraphy ships no type hints
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

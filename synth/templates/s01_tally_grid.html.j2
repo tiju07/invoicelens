@@ -1,0 +1,88 @@
+{% from "_macros.html.j2" import head, stamp, qr_img %}
+{{ head("Tax Invoice", "
+@page{size:A4;margin:9mm}
+body{font-family:'Roboto',sans-serif;font-size:9.5px}
+.box{border:1px solid #000}
+.grid td,.grid th{border:1px solid #000;padding:2px 4px;vertical-align:top}
+.items th{background:#fff;font-weight:700;border:1px solid #000;padding:3px}
+.items td{border-left:1px solid #000;border-right:1px solid #000;padding:2px 4px;vertical-align:top}
+.items tbody tr:last-child td{border-bottom:1px solid #000}
+.lbl{font-size:8.5px;color:#222}
+") }}
+<body>
+<div class="c b" style="font-size:13px;margin-bottom:2px">Tax Invoice</div>
+<div style="display:flex;justify-content:space-between;font-size:8.5px;margin-bottom:2px"><span>{% if inv.irn %}IRN : <span class="mono">{{ inv.irn }}</span>{% endif %}</span><i>{{ x.copy_label or "" }}</i></div>
+{% if inv.irn %}<div style="font-size:8.5px;margin-bottom:3px">Ack No. : {{ x.ack_no }} &nbsp; Ack Date : {{ x.ack_date | d("%d-%b-%y") }}</div>{% endif %}
+<table class="grid">
+<tr>
+<td rowspan="3" style="width:52%">
+  <div class="b" style="font-size:12px">{{ inv.supplier.name }}</div>
+  <div>{{ inv.supplier.address }}</div>
+  <div>GSTIN/UIN: {{ inv.supplier.gstin }}</div>
+  <div>State Name : {{ s.state_name }}, Code : {{ inv.supplier.state_code }}</div>
+  {% if s.cin %}<div>CIN: {{ s.cin }}</div>{% endif %}
+  <div>E-Mail : {{ s.email }}</div>
+</td>
+<td><div class="lbl">Invoice No.</div><div class="b">{{ inv.invoice_number }}</div></td>
+<td><div class="lbl">Dated</div><div class="b">{{ inv.invoice_date | d("%d-%b-%y") }}</div></td>
+</tr>
+<tr><td><div class="lbl">Delivery Note</div><div>&nbsp;</div></td><td><div class="lbl">Mode/Terms of Payment</div><div>{{ x.payment_mode }}</div></td></tr>
+<tr><td><div class="lbl">Buyer's Order No.</div><div>{{ x.po_no or "" }}</div></td><td><div class="lbl">Dated</div><div>{{ x.po_date | d("%d-%b-%y") if x.po_no else "" }}</div></td></tr>
+<tr>
+<td rowspan="3">
+  <div class="lbl">Buyer (Bill to)</div>
+  <div class="b">{{ inv.buyer.name }}</div>
+  <div>{{ inv.buyer.address }}</div>
+  <div>GSTIN/UIN : {{ inv.buyer.gstin or "" }}</div>
+  <div>State Name : {{ b.state_name }}, Code : {{ inv.buyer.state_code }}</div>
+  <div>Place of Supply : {{ inv.place_of_supply | pos(3) }}</div>
+</td>
+<td><div class="lbl">Dispatched through</div><div>{{ x.transport or "" }}</div></td>
+<td><div class="lbl">Destination</div><div>{{ b.city }}</div></td>
+</tr>
+<tr><td><div class="lbl">Motor Vehicle No.</div><div>{{ x.vehicle_no or "" }}</div></td><td><div class="lbl">e-Way Bill No.</div><div>{{ x.eway_bill or "" }}</div></td></tr>
+<tr><td colspan="2" style="height:34px">{% if qr %}<div style="display:flex;justify-content:flex-end">{{ qr_img(qr, 26) }}</div>{% else %}<div class="lbl">Terms of Delivery</div>{% endif %}</td></tr>
+</table>
+<table class="items" style="margin-top:-1px">
+<thead><tr>
+<th style="width:4%">Sl No.</th><th>Description of Goods</th><th>HSN/SAC</th><th class="r">Quantity</th><th class="r">Rate</th><th>per</th>
+{% if x.has_discount %}<th class="r">Disc. Amt</th>{% endif %}
+<th class="r">Taxable Value</th><th class="r">GST Rate</th>
+{% if intra %}<th class="r">CGST</th><th class="r">SGST</th>{% else %}<th class="r">IGST</th>{% endif %}
+{% if x.has_cess %}<th class="r">Cess</th>{% endif %}
+</tr></thead>
+<tbody>
+{% for li in inv.line_items %}
+<tr>
+<td class="c">{{ loop.index }}</td><td class="b">{{ li.description }}</td><td>{{ li.hsn_sac }}</td>
+<td class="r b nw">{{ li.quantity | num }} {{ li.unit }}</td><td class="r">{{ li.rate | inr }}</td><td>{{ li.unit }}</td>
+{% if x.has_discount %}<td class="r">{{ li.discount | inr }}</td>{% endif %}
+<td class="r b">{{ li.taxable_value | inr }}</td><td class="r">{{ li.gst_rate | pct }}</td>
+{% if intra %}<td class="r">{{ li.cgst | inr }}</td><td class="r">{{ li.sgst | inr }}</td>{% else %}<td class="r">{{ li.igst | inr }}</td>{% endif %}
+{% if x.has_cess %}<td class="r">{{ li.cess | inr }}</td>{% endif %}
+</tr>
+{% endfor %}
+<tr><td></td><td class="r b">Total</td><td></td><td class="r b">{{ total_qty | num }}</td><td></td><td></td>{% if x.has_discount %}<td></td>{% endif %}
+<td class="r b">{{ inv.total_taxable | inr }}</td><td></td>
+{% if intra %}<td class="r b">{{ inv.total_cgst | inr }}</td><td class="r b">{{ inv.total_sgst | inr }}</td>{% else %}<td class="r b">{{ inv.total_igst | inr }}</td>{% endif %}
+{% if x.has_cess %}<td class="r b">{{ inv.total_cess | inr }}</td>{% endif %}</tr>
+</tbody></table>
+<table class="grid" style="margin-top:-1px">
+{% if inv.round_off %}<tr><td class="r" style="width:80%">Less/Add : Rounded Off</td><td class="r">{{ inv.round_off | inr }}</td></tr>{% endif %}
+<tr><td class="r b" style="width:80%">Grand Total</td><td class="r b" style="font-size:11px">₹ {{ inv.grand_total | inr }}</td></tr>
+<tr><td colspan="2"><span class="lbl">Amount Chargeable (in words)</span><div class="b">{{ inv.amount_in_words }}</div></td></tr>
+</table>
+<table class="grid" style="margin-top:4px;font-size:8.5px">
+<tr><th rowspan="2">HSN/SAC</th><th rowspan="2" class="r">Taxable Value</th>{% if intra %}<th colspan="2">Central Tax</th><th colspan="2">State Tax</th>{% else %}<th colspan="2">Integrated Tax</th>{% endif %}<th rowspan="2" class="r">Total Tax Amount</th></tr>
+<tr>{% if intra %}<th>Rate</th><th>Amount</th><th>Rate</th><th>Amount</th>{% else %}<th>Rate</th><th>Amount</th>{% endif %}</tr>
+{% for r in hsn_rows %}<tr><td>{{ r.hsn }}</td><td class="r">{{ r.taxable | inr }}</td>
+{% if intra %}<td class="r">{{ (r.rate / 2) | pct(1) }}</td><td class="r">{{ r.cgst | inr }}</td><td class="r">{{ (r.rate / 2) | pct(1) }}</td><td class="r">{{ r.sgst | inr }}</td>{% else %}<td class="r">{{ r.rate | pct }}</td><td class="r">{{ r.igst | inr }}</td>{% endif %}
+<td class="r">{{ r.tax | inr }}</td></tr>{% endfor %}
+</table>
+<div style="margin-top:4px">Tax Amount (in words) : <b>Indian Rupees {{ total_tax | inr }} only</b></div>
+<table class="grid" style="margin-top:6px">
+<tr><td style="width:55%"><u>Declaration</u><br>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.<br><br>Company's PAN : <b>{{ s.pan }}</b><br>Bank: {{ x.bank.name }} &nbsp; A/c No.: {{ x.bank.account }} &nbsp; IFS Code: {{ x.bank.ifsc }}</td>
+<td class="r" style="position:relative;height:90px">for <b>{{ inv.supplier.name }}</b><div style="position:absolute;right:30px;top:18px">{{ stamp(inv.supplier.name, s.city, "#2b3f9e", -8, 80) }}</div><div style="position:absolute;bottom:4px;right:6px">Authorised Signatory</div></td></tr>
+</table>
+<div class="c" style="margin-top:4px;font-size:8.5px">SUBJECT TO {{ s.city | upper }} JURISDICTION &nbsp;·&nbsp; This is a Computer Generated Invoice</div>
+</body></html>
