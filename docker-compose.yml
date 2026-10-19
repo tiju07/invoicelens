@@ -1,0 +1,129 @@
+name: invoicelens
+
+# Dev defaults let `docker compose up` work from a clean clone; .env (optional) overrides them.
+x-backend-env: &backend-env
+  ENVIRONMENT: ${ENVIRONMENT:-development}
+  DATABASE_URL: postgresql+asyncpg://invoicelens:${POSTGRES_PASSWORD:-invoicelens}@postgres:5432/invoicelens
+  REDIS_URL: redis://redis:6379/0
+  S3_ENDPOINT: http://s3:8333
+  S3_BUCKET: ${S3_BUCKET:-invoicelens}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-invoicelens}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-invoicelens-dev-secret}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+
+x-backend: &backend
+  build: ./backend
+  image: invoicelens-api
+  env_file: [{ path: .env, required: false }]
+  environment: *backend-env
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web, api]
+
+  web:
+    build:
+      context: ./frontend
+      args: { PRODUCT_NAME: "${PRODUCT_NAME:-InvoiceLens}" }
+    image: invoicelens-web
+    restart: unless-stopped
+    depends_on: [api]
+
+  api:
+    <<: *backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ready')"]
+      interval: 10s
+      retries: 5
+
+  worker:
+    <<: *backend
+    restart: unless-stopped
+    command: ["arq", "app.workers.settings.WorkerSettings"]
+
+  migrate:
+    build: ./backend
+    image: invoicelens-api
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://invoicelens:${POSTGRES_PASSWORD:-invoicelens}@postgres:5432/invoicelens
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: invoicelens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-invoicelens}
+      POSTGRES_DB: invoicelens
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoicelens"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:8.10-alpine
+    restart: unless-stopped
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # S3-compatible storage for local dev (MinIO no longer publishes community images).
+  s3:
+    image: chrislusf/seaweedfs:4.48
+    restart: unless-stopped
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-invoicelens}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-invoicelens-dev-secret}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        printf '{"identities":[{"name":"app","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}'
+        "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY" > /tmp/s3.json
+        && exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+    volumes: [s3_data:/data]
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.17.1
+    restart: unless-stopped
+    command: >-
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts
+      --allowed-hosts localhost:5000,mlflow:5000
+    ports: ["127.0.0.1:${MLFLOW_PORT:-5000}:5000"]
+    volumes: [mlflow_data:/mlflow]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.163.1
+    restart: unless-stopped
+    volumes: [./infra/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro]
+    depends_on: [jaeger]
+
+  jaeger:
+    image: jaegertracing/jaeger:2.22.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:${JAEGER_PORT:-16686}:16686"]
+
+volumes:
+  postgres_data:
+  redis_data:
+  s3_data:
+  mlflow_data:
+  caddy_data:
