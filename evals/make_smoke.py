@@ -3,7 +3,7 @@
 The responses are the true labels with deterministic, realistic perturbations (misread GSTIN
 character, swapped digits, dropped line, day/month swap), and some carry a repair response that
 fixes the error. They exercise the scoring and repair code paths in CI without network calls.
-Replace them with real recorded responses after a paid benchmark run (`--record`).
+The smoke run tests the code, not a model: its numbers are never reported as a benchmark.
 """
 
 import json

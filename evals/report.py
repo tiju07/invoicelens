@@ -1,4 +1,5 @@
-"""Combine benchmark runs into EVALS.md and results/summary.json (read by /benchmarks).
+"""Combine benchmark runs into EVALS.md, results/summary.json (served by the API) and the copy the
+/benchmarks page is built from (frontend/lib/generated/benchmarks.json).
 
     uv run python report.py runs/<run-a> runs/<run-b> --label anthropic_vlm="Claude Sonnet 5.5"
 
@@ -12,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).parent
+FRONTEND_COPY = HERE.parent / "frontend" / "lib" / "generated" / "benchmarks.json"
 SPLITS = ("test_seen", "test_unseen", "real")
 SPLIT_NAMES = {
     "test_seen": "Seen templates",
@@ -51,7 +53,11 @@ def build(runs: list[dict[str, Any]], labels: dict[str, str]) -> dict[str, Any]:
                 "finished_at": run.get("finished_at"),
             }
         )
-    return {"generated_at": datetime.now(UTC).isoformat(), "backends": backends}
+    summary: dict[str, Any] = {"generated_at": datetime.now(UTC).isoformat(), "backends": backends}
+    serving = HERE / "results" / "serving.json"  # written by serving/bench.py
+    if serving.exists():
+        summary["serving"] = json.loads(serving.read_text())
+    return summary
 
 
 def markdown(summary: dict[str, Any]) -> str:
@@ -93,6 +99,27 @@ def markdown(summary: dict[str, Any]) -> str:
             f"- **{x['label']}**: lowest field F1 on "
             + ", ".join(f"`{f}` ({_pct(v)})" for f, v in worst)
         )
+    if s := summary.get("serving"):
+        lines += [
+            "",
+            f"## Self-hosted serving ({s['model']} on 1x {s['gpu']}, measured by serving/bench.py)",
+            "",
+        ]
+        if "cold_start_s" in s:
+            lines += [
+                f"Cold start (scaled to zero, first request end to end): {s['cold_start_s']} s",
+                "",
+            ]
+        lines += [
+            "| Concurrency | Docs / minute | p50 | p95 | GPU $ / 1k docs |",
+            "|---:|---:|---:|---:|---:|",
+        ]
+        for c in (1, 4, 16):
+            if r := s.get(f"c{c}"):
+                lines.append(
+                    f"| {c} | {r['docs_per_minute']} | {r['p50_s']} s | {r['p95_s']} s"
+                    f" | ${r['usd_per_1k_docs']} |"
+                )
     return "\n".join(lines) + "\n"
 
 
@@ -108,9 +135,11 @@ def main() -> None:
     runs = [json.loads((r / "summary.json").read_text()) for r in args.runs]
     summary = build(runs, labels)
     args.out.mkdir(exist_ok=True)
-    (args.out / "summary.json").write_text(json.dumps(summary, indent=1))
+    body = json.dumps(summary, indent=1)
+    (args.out / "summary.json").write_text(body)
+    FRONTEND_COPY.write_text(body + "\n")
     (HERE.parent / "EVALS.md").write_text(markdown(summary))
-    print(f"Wrote {args.out / 'summary.json'} and EVALS.md")
+    print(f"Wrote {args.out / 'summary.json'}, {FRONTEND_COPY.name} and EVALS.md")
 
 
 if __name__ == "__main__":

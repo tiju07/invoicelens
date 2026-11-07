@@ -1,5 +1,7 @@
 """Run one extraction backend over test documents and score it.
 
+    # Real invoices (after real_set.py): add the "real" split
+    uv run python run.py --backend anthropic_vlm --splits test_seen,test_unseen,real --n 150
     # Free: what would this cost? (no API calls)
     uv run python run.py --backend anthropic_vlm --splits test_seen,test_unseen --n 150 --estimate
     # Paid run (asks for confirmation first)
@@ -33,6 +35,7 @@ from PIL import Image
 from metrics import Aggregate, score_document
 
 HERE = Path(__file__).parent
+REAL = HERE.parent / "data" / "real"
 # Synthetic documents are generated on a fixed "today"; validate them against the same date.
 SYNTH_TODAY = datetime(2026, 10, 1, tzinfo=UTC).date()
 
@@ -55,15 +58,18 @@ class RecordedBackend:
 
 
 def load_docs(dataset: Path, splits: list[str], n: int | None) -> list[dict[str, Any]]:
-    records = [json.loads(line) for line in (dataset / "manifest.jsonl").open()]
+    """Synthetic splits come from --dataset; the "real" split from data/real (real_set.py)."""
     out = []
     for split in splits:
+        root = REAL if split == "real" else dataset
+        records = [json.loads(line) for line in (root / "manifest.jsonl").open()]
         chosen = [r for r in records if r["split"] == split]
-        out += chosen[:n] if n else chosen
+        for r in chosen[:n] if n else chosen:
+            out.append({**r, "images": [str(root / p) for p in r["images"]]})
     return out
 
 
-def estimate(docs: list[dict[str, Any]], dataset: Path, model: str, repair_rate: float) -> None:
+def estimate(docs: list[dict[str, Any]], model: str, repair_rate: float) -> None:
     """Rough pre-run cost estimate from image sizes and label sizes (no API calls).
 
     Image tokens use the documented approximation (width x height / 750) after the pipeline's
@@ -78,7 +84,7 @@ def estimate(docs: list[dict[str, Any]], dataset: Path, model: str, repair_rate:
     total_in = total_out = 0.0
     for d in docs:
         for img_path in d["images"]:
-            w, h = Image.open(dataset / img_path).size
+            w, h = Image.open(img_path).size
             scale = min(1.0, max_px / max(w, h))
             total_in += (w * scale) * (h * scale) / 750
         total_in += system_tokens
@@ -97,15 +103,23 @@ def estimate(docs: list[dict[str, Any]], dataset: Path, model: str, repair_rate:
 
 
 async def run_one(
-    doc: dict[str, Any], dataset: Path, backend: ExtractionBackend, sem: asyncio.Semaphore
+    doc: dict[str, Any], backend: ExtractionBackend, sem: asyncio.Semaphore
 ) -> dict[str, Any]:
+    # Real invoices are dated in the real world; synthetic ones relative to their fixed "today".
+    today = SYNTH_TODAY if doc.get("synthetic", True) else datetime.now(UTC).date()
     async with sem:
-        images = [Image.open(dataset / p).convert("RGB") for p in doc["images"]]
+        images = [Image.open(p).convert("RGB") for p in doc["images"]]
         started = time.perf_counter()
         try:
-            result = await run_pipeline(images, backend, today=SYNTH_TODAY)
+            result = await run_pipeline(images, backend, today=today)
         except Exception as e:  # noqa: BLE001 -- one failing document must not abort a paid run
-            return {"id": doc["id"], "split": doc["split"], "error": repr(e), "label": doc["label"]}
+            return {
+                "id": doc["id"],
+                "split": doc["split"],
+                "augment": doc.get("augment"),
+                "error": repr(e),
+                "label": doc["label"],
+            }
         wall_ms = int((time.perf_counter() - started) * 1000)
     final = result.final
     return {
@@ -185,7 +199,7 @@ async def main() -> None:
         model = (
             get_settings().vlm_model_frontier if args.backend == "anthropic_vlm" else args.backend
         )
-        estimate(docs, args.dataset, model, args.repair_rate)
+        estimate(docs, model, args.repair_rate)
         return
     backend = get_backend(args.backend)
     if args.backend != "fake" and not args.yes:
@@ -199,7 +213,7 @@ async def main() -> None:
     records = []
     with (out / "predictions.jsonl").open("w") as f:
         for k, coro in enumerate(
-            asyncio.as_completed([run_one(d, args.dataset, backend, sem) for d in docs]), start=1
+            asyncio.as_completed([run_one(d, backend, sem) for d in docs]), start=1
         ):
             rec = await coro
             records.append(rec)
@@ -216,7 +230,8 @@ async def main() -> None:
         "splits": args.splits.split(","),
         "errors": len(records) - len(ok),
         "finished_at": datetime.now(UTC).isoformat(),
-        "results": summarize(ok),
+        # An errored document scores as an empty prediction: failures lower the numbers.
+        "results": summarize(records),
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
     print(json.dumps(summary["results"].get("all", {}), indent=1, default=str))
