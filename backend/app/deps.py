@@ -6,7 +6,7 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.security import SESSION_COOKIE, resolve_session
-from app.models import User
+from app.models import Role, User
 
 
 async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
@@ -36,3 +36,16 @@ async def current_user(
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
+
+
+def require_role(*roles: Role) -> object:
+    async def check(user: CurrentUser) -> User:
+        if user.role not in roles:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Your role can't do this")
+        return user
+
+    return Depends(check)
+
+
+Owner = Annotated[User, require_role(Role.owner)]
+Reviewer = Annotated[User, require_role(Role.owner, Role.reviewer)]

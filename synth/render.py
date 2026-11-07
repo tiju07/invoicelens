@@ -127,9 +127,13 @@ def html_for(doc: Doc, env: Environment) -> str:
 
 
 def render(
-    doc: Doc, env: Environment, browser: Browser, out: Path, dpi: int = 150
+    doc: Doc, env: Environment, browser: Browser, out: Path, dpi: int = 300
 ) -> tuple[Path, list[Path]]:
-    """Write <id>.html, <id>.pdf and <id>_p<n>.png into `out`; return the PDF and page paths."""
+    """Write <id>.html, <id>.pdf and <id>_p<n>.jpg into `out`; return the PDF and page paths.
+
+    300 dpi matches office scanners and phone photos; anything coarser makes dense e-invoice QR
+    codes (about 100 modules) unreadable.
+    """
     out.mkdir(parents=True, exist_ok=True)
     html_path = out / f"{doc.id}.html"
     html_path.write_text(html_for(doc, env), encoding="utf-8")
@@ -145,9 +149,9 @@ def render(
     pdf = pdfium.PdfDocument(str(pdf_path))
     try:
         for i, p in enumerate(pdf):
-            png = out / f"{doc.id}_p{i + 1}.png"
-            p.render(scale=dpi / 72).to_pil().convert("RGB").save(png, optimize=True)
-            pages.append(png)
+            jpg = out / f"{doc.id}_p{i + 1}.jpg"
+            p.render(scale=dpi / 72).to_pil().convert("RGB").save(jpg, quality=92)
+            pages.append(jpg)
     finally:
         pdf.close()
     return pdf_path, pages

@@ -1,11 +1,12 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, HTTPException, Request, Response, status
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
+from app import limits
 from app.auth.personas import create_demo_user
 from app.auth.security import SESSION_COOKIE, create_session, delete_session, verify_password
 from app.config import get_settings
@@ -46,7 +47,14 @@ async def _start_session(response: Response, redis: RedisDep, user: User, ttl_s:
 
 
 @router.post("/login")
-async def login(body: LoginIn, response: Response, db: DB, redis: RedisDep) -> Me:
+async def login(body: LoginIn, request: Request, response: Response, db: DB, redis: RedisDep) -> Me:
+    ip = request.client.host if request.client else "unknown"
+    if not await limits.hit(
+        redis, f"rl:login:{ip}", get_settings().rate_limit_logins_per_15min, 900
+    ):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "Too many sign-in attempts. Try later."
+        )
     user = await db.scalar(select(User).where(User.email == body.email.lower()))
     ok = await run_in_threadpool(
         verify_password, user.password_hash if user else None, body.password

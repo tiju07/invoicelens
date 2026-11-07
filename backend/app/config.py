@@ -1,6 +1,11 @@
+from decimal import Decimal
 from functools import lru_cache
+from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKENDS = ("anthropic_vlm", "azure_openai_vlm", "ocr_llm", "vllm_vlm", "fake")
 
 
 class Settings(BaseSettings):
@@ -13,9 +18,47 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://invoicelens:invoicelens@localhost:5432/invoicelens"
     redis_url: str = "redis://localhost:6379/0"
 
+    s3_endpoint: str | None = None  # None = AWS S3
+    s3_region: str = "ap-south-1"
+    s3_bucket: str = "invoicelens"
+    s3_access_key: SecretStr | None = None
+    s3_secret_key: SecretStr | None = None
+
     session_ttl_hours: int = 24 * 7
     demo_login_enabled: bool = True
     demo_upload_ttl_min: int = 60
+
+    anthropic_api_key: SecretStr | None = None
+    vlm_model_frontier: str = "claude-sonnet-5-5"
+    llm_model_fast: str = "claude-haiku-5-5"
+    # None = the model's default effort. Kept configurable so the benchmark can sweep it.
+    anthropic_effort: str | None = None
+
+    azure_openai_endpoint: str | None = None
+    azure_openai_api_key: SecretStr | None = None
+    azure_openai_deployment: str | None = None
+    azure_openai_api_version: str | None = None
+
+    vllm_base_url: str | None = None
+    vllm_model: str | None = None
+    vllm_api_key: SecretStr | None = None
+
+    default_backend: str = "fake"
+    agreement_backend: str | None = None  # optional second backend for agreement scoring
+    auto_approve_min_confidence: float = 0.9
+    repair_enabled: bool = True
+
+    max_upload_mb: int = 10
+    max_pages_demo: int = 5
+    max_pages: int = 20
+    render_dpi: int = 300
+    model_image_max_px: int = 1568
+    rate_limit_uploads_per_hour: int = 10
+    rate_limit_logins_per_15min: int = 10
+    daily_budget_usd: Decimal = Decimal(3)
+    job_timeout_s: int = 300
+
+    benchmarks_path: Path = Path(__file__).parent.parent / "benchmarks" / "summary.json"
 
     @property
     def secure_cookies(self) -> bool:

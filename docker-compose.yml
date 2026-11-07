@@ -10,12 +10,14 @@ x-backend-env: &backend-env
   S3_ACCESS_KEY: ${S3_ACCESS_KEY:-invoicelens}
   S3_SECRET_KEY: ${S3_SECRET_KEY:-invoicelens-dev-secret}
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  BENCHMARKS_PATH: /app/benchmarks/summary.json
 
 x-backend: &backend
   build: ./backend
   image: invoicelens-api
   env_file: [{ path: .env, required: false }]
   environment: *backend-env
+  volumes: ["./evals/results:/app/benchmarks:ro"]
   depends_on:
     postgres: { condition: service_healthy }
     redis: { condition: service_healthy }
@@ -36,7 +38,9 @@ services:
   web:
     build:
       context: ./frontend
-      args: { PRODUCT_NAME: "${PRODUCT_NAME:-InvoiceLens}" }
+      args:
+        PRODUCT_NAME: "${PRODUCT_NAME:-InvoiceLens}"
+        SITE_URL: "${SITE_URL:-http://localhost}"
     image: invoicelens-web
     restart: unless-stopped
     depends_on: [api]

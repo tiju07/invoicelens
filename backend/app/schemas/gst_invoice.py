@@ -68,7 +68,7 @@ class FieldMeta(_Model):
 
     confidence: float | None = Field(None, ge=0, le=1)
     source: FieldSource = FieldSource.model
-    bbox: tuple[float, float, float, float] | None = Field(
+    bbox: list[float] | None = Field(
         None, description="Normalised [x0, y0, x1, y1] on the source page, when the backend grounds"
     )
     page: int | None = None

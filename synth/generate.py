@@ -88,12 +88,12 @@ def build_one(task: tuple[str, int, int, str]) -> dict[str, Any]:
     check_printed(doc, _pdf_text(pdf))
     profile = pick_profile(seed)
     inputs = []
-    for n, png in enumerate(pages, start=1):
+    for n, page in enumerate(pages, start=1):
         if profile == "clean":
-            inputs.append(png)
+            inputs.append(page)
             continue
         aug_path = out / f"{doc.id}_p{n}.{profile}.jpg"
-        augment(Image.open(png), profile, seed * 31 + n).save(aug_path, quality=88)
+        augment(Image.open(page), profile, seed * 31 + n).save(aug_path, quality=88)
         inputs.append(aug_path)
     (out / f"{doc.id}.html").unlink()  # reproducible from the seed; keep the dataset lean
     root = Path(out_dir)
@@ -177,7 +177,7 @@ def dataset_card(records: list[dict[str, Any]], args: argparse.Namespace) -> str
         "",
         "- `manifest.jsonl`: one record per document (`images` = model input after augmentation,"
         " `clean_images` = un-augmented renders, `image_sha256` for leakage checks).",
-        "- `<split>/<id>.pdf`, `<split>/<id>_p<n>.png`, `<split>/<id>_p<n>.<profile>.jpg`.",
+        "- `<split>/<id>.pdf`, `<split>/<id>_p<n>.jpg` (300 dpi), `<split>/<id>_p<n>.<profile>.jpg`.",
         "",
         "## Known gaps",
         "",

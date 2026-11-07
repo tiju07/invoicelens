@@ -72,6 +72,207 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/benchmarks/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Benchmark Summary
+     * @description Committed benchmark results (evals/results/summary.json); empty until a run is published.
+     */
+    get: operations["benchmark_summary_api_benchmarks_summary_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/datasets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Datasets */
+    get: operations["list_datasets_api_datasets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/datasets/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Export Dataset
+     * @description Snapshot human-approved corrections as gold labels for the next fine-tune.
+     *
+     *     Only reviewed documents from non-demo accounts are included: demo uploads are never used for
+     *     training. Synthetic data is added at training time by training/build_dataset.py.
+     */
+    post: operations["export_dataset_api_datasets_export_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/documents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Documents */
+    get: operations["list_documents_api_documents_get"];
+    put?: never;
+    /** Upload */
+    post: operations["upload_api_documents_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/documents/{document_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Document */
+    get: operations["get_document_api_documents__document_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Document */
+    delete: operations["delete_document_api_documents__document_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/documents/{document_id}/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Document Events */
+    get: operations["document_events_api_documents__document_id__events_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/documents/{document_id}/extract": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Re Extract */
+    post: operations["re_extract_api_documents__document_id__extract_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/documents/{document_id}/extractions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Extractions
+     * @description Every extraction of this document, newest first (for comparing backends).
+     */
+    get: operations["list_extractions_api_documents__document_id__extractions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/documents/{document_id}/pages/{page_no}/image": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Page Image */
+    get: operations["page_image_api_documents__document_id__pages__page_no__image_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/exports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export All */
+    get: operations["export_all_api_exports_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/exports/{document_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export One */
+    get: operations["export_one_api_exports__document_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/health": {
     parameters: {
       query?: never;
@@ -83,6 +284,57 @@ export interface paths {
     get: operations["health_api_health_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/limits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Limits */
+    get: operations["get_limits_api_limits_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/models": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Models */
+    get: operations["list_models_api_models_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/models/{model_id}/activate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Activate Model */
+    post: operations["activate_model_api_models__model_id__activate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -106,14 +358,603 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/review/queue": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Review Queue */
+    get: operations["review_queue_api_review_queue_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reviews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Review */
+    post: operations["submit_review_api_reviews_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/samples": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Samples */
+    get: operations["list_samples_api_samples_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/samples/{sample_id}/thumbnail": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sample Thumbnail */
+    get: operations["sample_thumbnail_api_samples__sample_id__thumbnail_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/samples/{sample_id}/use": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Use Sample
+     * @description Process a bundled synthetic invoice, so visitors never need to upload real documents.
+     */
+    post: operations["use_sample_api_samples__sample_id__use_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** BackendInfo */
+    BackendInfo: {
+      /** Available */
+      available: boolean;
+      /** Name */
+      name: string;
+      /** Reason */
+      reason: string | null;
+    };
+    /** Body_upload_api_documents_post */
+    Body_upload_api_documents_post: {
+      /**
+       * File
+       * @description PDF, JPEG or PNG, up to 10 MB
+       */
+      file: string;
+    };
+    /** Check */
+    Check: {
+      /** Code */
+      code: string;
+      /** Field */
+      field?: string | null;
+      /** Message */
+      message: string;
+      /** Ok */
+      ok: boolean;
+      /** @default error */
+      severity: components["schemas"]["Severity"];
+    };
+    /** DatasetOut */
+    DatasetOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Manifest Sha */
+      manifest_sha: string;
+      /** N Test */
+      n_test: number;
+      /** N Train */
+      n_train: number;
+      /** N Val */
+      n_val: number;
+      /** Name */
+      name: string;
+      /** Source Breakdown */
+      source_breakdown: {
+        [key: string]: number;
+      };
+    };
+    /** DocumentDetail */
+    DocumentDetail: {
+      /** Backend */
+      backend?: string | null;
+      /** Confidence */
+      confidence?: number | null;
+      /** Cost Usd */
+      cost_usd?: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Error Count */
+      error_count?: number | null;
+      /** Expires At */
+      expires_at: string | null;
+      extraction: components["schemas"]["ExtractionOut"] | null;
+      /** Filename */
+      filename: string;
+      /** Grand Total */
+      grand_total?: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Invoice Date */
+      invoice_date?: string | null;
+      /** Invoice Number */
+      invoice_number?: string | null;
+      /** Page List */
+      page_list: components["schemas"]["PageOut"][];
+      /** Pages */
+      pages: number;
+      review: components["schemas"]["ReviewOut"] | null;
+      source: components["schemas"]["DocumentSource"];
+      status: components["schemas"]["DocumentStatus"];
+      /** Supplier Name */
+      supplier_name?: string | null;
+    };
+    /** DocumentList */
+    DocumentList: {
+      /** Items */
+      items: components["schemas"]["DocumentSummary"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /**
+     * DocumentSource
+     * @enum {string}
+     */
+    DocumentSource: "upload" | "api" | "demo_sample";
+    /**
+     * DocumentStatus
+     * @enum {string}
+     */
+    DocumentStatus: "queued" | "processing" | "needs_review" | "approved" | "failed";
+    /** DocumentSummary */
+    DocumentSummary: {
+      /** Backend */
+      backend?: string | null;
+      /** Confidence */
+      confidence?: number | null;
+      /** Cost Usd */
+      cost_usd?: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Error Count */
+      error_count?: number | null;
+      /** Expires At */
+      expires_at: string | null;
+      /** Filename */
+      filename: string;
+      /** Grand Total */
+      grand_total?: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Invoice Date */
+      invoice_date?: string | null;
+      /** Invoice Number */
+      invoice_number?: string | null;
+      /** Pages */
+      pages: number;
+      source: components["schemas"]["DocumentSource"];
+      status: components["schemas"]["DocumentStatus"];
+      /** Supplier Name */
+      supplier_name?: string | null;
+    };
+    /** DraftInvoice */
+    DraftInvoice: {
+      /** Amount In Words */
+      amount_in_words: string | null;
+      buyer: components["schemas"]["DraftParty"];
+      /** Grand Total */
+      grand_total: string | null;
+      /** Invoice Date */
+      invoice_date: string | null;
+      /** Invoice Number */
+      invoice_number: string | null;
+      /**
+       * Irn
+       * @description 64-character e-invoice IRN, lowercase hex
+       */
+      irn: string | null;
+      /** Line Items */
+      line_items: components["schemas"]["DraftLineItem"][];
+      /**
+       * Place Of Supply
+       * @description "NN-State Name", e.g. "29-Karnataka"
+       */
+      place_of_supply: string | null;
+      /** Reverse Charge */
+      reverse_charge: boolean | null;
+      /** Round Off */
+      round_off: string | null;
+      supplier: components["schemas"]["DraftParty"];
+      /** Total Cess */
+      total_cess: string | null;
+      /** Total Cgst */
+      total_cgst: string | null;
+      /** Total Igst */
+      total_igst: string | null;
+      /** Total Sgst */
+      total_sgst: string | null;
+      /** Total Taxable */
+      total_taxable: string | null;
+    };
+    /** DraftLineItem */
+    DraftLineItem: {
+      /** Cess */
+      cess: string | null;
+      /** Cgst */
+      cgst: string | null;
+      /** Description */
+      description: string | null;
+      /** Discount */
+      discount: string | null;
+      /**
+       * Gst Rate
+       * @description GST rate in percent, e.g. 18
+       */
+      gst_rate: string | null;
+      /** Hsn Sac */
+      hsn_sac: string | null;
+      /** Igst */
+      igst: string | null;
+      /** Quantity */
+      quantity: string | null;
+      /** Rate */
+      rate: string | null;
+      /** Sgst */
+      sgst: string | null;
+      /** Taxable Value */
+      taxable_value: string | null;
+      /** Unit */
+      unit: string | null;
+    };
+    /** DraftParty */
+    DraftParty: {
+      /** Address */
+      address: string | null;
+      /** Gstin */
+      gstin: string | null;
+      /** Name */
+      name: string | null;
+      /**
+       * State Code
+       * @description 2-digit GST state code
+       */
+      state_code: string | null;
+    };
+    /** ExtractIn */
+    ExtractIn: {
+      /** Backend */
+      backend: string;
+    };
+    /** ExtractionOut */
+    ExtractionOut: {
+      /** Backend */
+      backend: string;
+      /** Checks */
+      checks: components["schemas"]["Check"][];
+      /** Confidence */
+      confidence: number | null;
+      /** Cost Usd */
+      cost_usd: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Disagreements */
+      disagreements: string[];
+      /** Field Meta */
+      field_meta: {
+        [key: string]: components["schemas"]["FieldMeta"];
+      };
+      /** First Pass Errors */
+      first_pass_errors: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Input Tokens */
+      input_tokens: number | null;
+      /** Latency Ms */
+      latency_ms: number | null;
+      /** Model Version */
+      model_version: string;
+      /** Notes */
+      notes: string[];
+      output: components["schemas"]["DraftInvoice"];
+      /** Output Tokens */
+      output_tokens: number | null;
+      /** Qr Found */
+      qr_found: boolean;
+      /** Repaired */
+      repaired: boolean;
+      /** Uncertain Fields */
+      uncertain_fields: string[];
+    };
+    /**
+     * FieldMeta
+     * @description Extraction metadata for one field, keyed by dotted path such as ``line_items.0.igst``.
+     */
+    FieldMeta: {
+      /**
+       * Bbox
+       * @description Normalised [x0, y0, x1, y1] on the source page, when the backend grounds
+       */
+      bbox?: number[] | null;
+      /** Confidence */
+      confidence?: number | null;
+      /** Page */
+      page?: number | null;
+      /** @default model */
+      source: components["schemas"]["FieldSource"];
+    };
+    /**
+     * FieldSource
+     * @enum {string}
+     */
+    FieldSource: "model" | "repair" | "human";
+    /** GSTInvoice */
+    "GSTInvoice-Input": {
+      /** Amount In Words */
+      amount_in_words?: string | null;
+      buyer: components["schemas"]["Party"];
+      /** Grand Total */
+      grand_total: number | string;
+      /**
+       * Invoice Date
+       * Format: date
+       */
+      invoice_date: string;
+      /** Invoice Number */
+      invoice_number: string;
+      /**
+       * Irn
+       * @description 64-hex e-invoice IRN when present
+       */
+      irn?: string | null;
+      /** Line Items */
+      line_items: components["schemas"]["LineItem-Input"][];
+      /** Place Of Supply */
+      place_of_supply?: string | null;
+      /**
+       * Reverse Charge
+       * @default false
+       */
+      reverse_charge: boolean;
+      /**
+       * Round Off
+       * @default 0
+       */
+      round_off: number | string;
+      supplier: components["schemas"]["Party"];
+      /**
+       * Total Cess
+       * @default 0
+       */
+      total_cess: number | string;
+      /** Total Cgst */
+      total_cgst: number | string;
+      /** Total Igst */
+      total_igst: number | string;
+      /** Total Sgst */
+      total_sgst: number | string;
+      /** Total Taxable */
+      total_taxable: number | string;
+    };
+    /** GSTInvoice */
+    "GSTInvoice-Output": {
+      /** Amount In Words */
+      amount_in_words?: string | null;
+      buyer: components["schemas"]["Party"];
+      /** Grand Total */
+      grand_total: string;
+      /**
+       * Invoice Date
+       * Format: date
+       */
+      invoice_date: string;
+      /** Invoice Number */
+      invoice_number: string;
+      /**
+       * Irn
+       * @description 64-hex e-invoice IRN when present
+       */
+      irn?: string | null;
+      /** Line Items */
+      line_items: components["schemas"]["LineItem-Output"][];
+      /** Place Of Supply */
+      place_of_supply?: string | null;
+      /**
+       * Reverse Charge
+       * @default false
+       */
+      reverse_charge: boolean;
+      /**
+       * Round Off
+       * @default 0
+       */
+      round_off: string;
+      supplier: components["schemas"]["Party"];
+      /**
+       * Total Cess
+       * @default 0
+       */
+      total_cess: string;
+      /** Total Cgst */
+      total_cgst: string;
+      /** Total Igst */
+      total_igst: string;
+      /** Total Sgst */
+      total_sgst: string;
+      /** Total Taxable */
+      total_taxable: string;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /** Limits */
+    Limits: {
+      /** Backends */
+      backends: components["schemas"]["BackendInfo"][];
+      /** Budget Exhausted */
+      budget_exhausted: boolean;
+      /** Default Backend */
+      default_backend: string;
+      /** Max Pages */
+      max_pages: number;
+      /** Max Upload Mb */
+      max_upload_mb: number;
+    };
+    /** LineItem */
+    "LineItem-Input": {
+      /**
+       * Cess
+       * @default 0
+       */
+      cess: number | string;
+      /**
+       * Cgst
+       * @default 0
+       */
+      cgst: number | string;
+      /** Description */
+      description: string;
+      /** Discount */
+      discount?: number | string | null;
+      /**
+       * Gst Rate
+       * @description GST rate in percent, e.g. 18
+       */
+      gst_rate?: number | string | null;
+      /** Hsn Sac */
+      hsn_sac?: string | null;
+      /**
+       * Igst
+       * @default 0
+       */
+      igst: number | string;
+      /** Quantity */
+      quantity?: number | string | null;
+      /** Rate */
+      rate?: number | string | null;
+      /**
+       * Sgst
+       * @default 0
+       */
+      sgst: number | string;
+      /** Taxable Value */
+      taxable_value: number | string;
+      /** Unit */
+      unit?: string | null;
+    };
+    /** LineItem */
+    "LineItem-Output": {
+      /**
+       * Cess
+       * @default 0
+       */
+      cess: string;
+      /**
+       * Cgst
+       * @default 0
+       */
+      cgst: string;
+      /** Description */
+      description: string;
+      /** Discount */
+      discount?: string | null;
+      /**
+       * Gst Rate
+       * @description GST rate in percent, e.g. 18
+       */
+      gst_rate?: string | null;
+      /** Hsn Sac */
+      hsn_sac?: string | null;
+      /**
+       * Igst
+       * @default 0
+       */
+      igst: string;
+      /** Quantity */
+      quantity?: string | null;
+      /** Rate */
+      rate?: string | null;
+      /**
+       * Sgst
+       * @default 0
+       */
+      sgst: string;
+      /** Taxable Value */
+      taxable_value: string;
+      /** Unit */
+      unit?: string | null;
     };
     /** LoginIn */
     LoginIn: {
@@ -138,11 +979,153 @@ export interface components {
       is_demo: boolean;
       role: components["schemas"]["Role"];
     };
+    /** ModelOut */
+    ModelOut: {
+      /** Adapter Uri */
+      adapter_uri: string | null;
+      /** Base Model */
+      base_model: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Dataset Version Id */
+      dataset_version_id: string | null;
+      /** Eval */
+      eval: {
+        [key: string]: unknown;
+      } | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Mlflow Run Id */
+      mlflow_run_id: string | null;
+      /** Quantization */
+      quantization: string | null;
+    };
+    /**
+     * PageKind
+     * @enum {string}
+     */
+    PageKind: "invoice" | "continuation" | "other";
+    /** PageOut */
+    PageOut: {
+      /** Height */
+      height: number;
+      kind: components["schemas"]["PageKind"] | null;
+      /** Page No */
+      page_no: number;
+      /** Width */
+      width: number;
+    };
+    /** Party */
+    Party: {
+      /** Address */
+      address?: string | null;
+      /** Gstin */
+      gstin?: string | null;
+      /** Name */
+      name: string;
+      /**
+       * State Code
+       * @description 2-digit GST state code
+       */
+      state_code?: string | null;
+    };
+    /** Queue */
+    Queue: {
+      counts: components["schemas"]["QueueCounts"];
+      /** Items */
+      items: components["schemas"]["DocumentSummary"][];
+    };
+    /** QueueCounts */
+    QueueCounts: {
+      /** Approved */
+      approved: number;
+      /** Failed */
+      failed: number;
+      /** Needs Review */
+      needs_review: number;
+      /** Processing */
+      processing: number;
+      /** Queued */
+      queued: number;
+    };
+    /** ReviewIn */
+    ReviewIn: {
+      /**
+       * Approve
+       * @default false
+       */
+      approve: boolean;
+      corrected: components["schemas"]["GSTInvoice-Input"];
+      /** Duration S */
+      duration_s?: number | null;
+      /**
+       * Extraction Id
+       * Format: uuid
+       */
+      extraction_id: string;
+    };
+    /** ReviewOut */
+    ReviewOut: {
+      /** Approved */
+      approved: boolean;
+      /** Checks */
+      checks: components["schemas"]["Check"][];
+      corrected: components["schemas"]["GSTInvoice-Output"];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Extraction Id
+       * Format: uuid
+       */
+      extraction_id: string;
+      /** Fields Changed */
+      fields_changed: string[];
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
     /**
      * Role
      * @enum {string}
      */
     Role: "owner" | "reviewer" | "viewer";
+    /** Sample */
+    Sample: {
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** Pages */
+      pages: number;
+      /** Template */
+      template: string;
+      /** Title */
+      title: string;
+    };
+    /**
+     * Severity
+     * @enum {string}
+     */
+    Severity: "error" | "warning";
+    /** UploadResult */
+    UploadResult: {
+      document: components["schemas"]["DocumentSummary"];
+      /** Duplicate */
+      duplicate: boolean;
+    };
     /** ValidationError */
     ValidationError: {
       /** Context */
@@ -278,6 +1261,430 @@ export interface operations {
       };
     };
   };
+  benchmark_summary_api_benchmarks_summary_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          };
+        };
+      };
+    };
+  };
+  list_datasets_api_datasets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DatasetOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_dataset_api_datasets_export_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DatasetOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_documents_api_documents_get: {
+    parameters: {
+      query?: {
+        status?: components["schemas"]["DocumentStatus"] | null;
+        /** @description Filename search */
+        q?: string | null;
+        cursor?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DocumentList"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_api_documents_post: {
+    parameters: {
+      query?: {
+        /** @description Owner only: extraction backend */
+        backend?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_api_documents_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UploadResult"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_document_api_documents__document_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DocumentDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_document_api_documents__document_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  document_events_api_documents__document_id__events_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/event-stream": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  re_extract_api_documents__document_id__extract_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExtractIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DocumentDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_extractions_api_documents__document_id__extractions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExtractionOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  page_image_api_documents__document_id__pages__page_no__image_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+        page_no: number;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_all_api_exports_get: {
+    parameters: {
+      query?: {
+        format?: "json" | "csv";
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_one_api_exports__document_id__get: {
+    parameters: {
+      query?: {
+        format?: "json" | "csv";
+      };
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   health_api_health_get: {
     parameters: {
       query?: never;
@@ -300,6 +1707,101 @@ export interface operations {
       };
     };
   };
+  get_limits_api_limits_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Limits"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_models_api_models_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  activate_model_api_models__model_id__activate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        model_id: string;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   ready_api_ready_get: {
     parameters: {
       query?: never;
@@ -318,6 +1820,158 @@ export interface operations {
           "application/json": {
             [key: string]: string;
           };
+        };
+      };
+    };
+  };
+  review_queue_api_review_queue_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Queue"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_review_api_reviews_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReviewIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReviewOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_samples_api_samples_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Sample"][];
+        };
+      };
+    };
+  };
+  sample_thumbnail_api_samples__sample_id__thumbnail_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sample_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  use_sample_api_samples__sample_id__use_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sample_id: string;
+      };
+      cookie?: {
+        il_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UploadResult"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

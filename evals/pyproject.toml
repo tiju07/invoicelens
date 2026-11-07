@@ -1,0 +1,51 @@
+[project]
+name = "invoicelens-evals"
+version = "0.1.0"
+description = "Benchmark harness: run backends over the synthetic and real test sets, score, report"
+authors = [
+    { name = "tiju" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "invoicelens-backend",
+    "rapidfuzz>=3.14.6",
+    "scipy>=1.18.1",
+]
+
+
+[tool.uv.sources]
+invoicelens-backend = { path = "../backend", editable = true }
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.1.post1",
+    "ruff>=0.17.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "BLE", "S", "RUF", "SIM", "PT"]
+ignore = ["RUF001", "S311"]  # S311: seeded `random` for fixtures, not crypto
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "E501"]  # fixture rows read best on one line
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+mypy_path = "../backend"
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

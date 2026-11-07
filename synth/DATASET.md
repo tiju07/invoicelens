@@ -30,7 +30,7 @@ The `GSTInvoice` JSON in `manifest.jsonl` (`label`) is the exact data the templa
 ## Files
 
 - `manifest.jsonl`: one record per document (`images` = model input after augmentation, `clean_images` = un-augmented renders, `image_sha256` for leakage checks).
-- `<split>/<id>.pdf`, `<split>/<id>_p<n>.png`, `<split>/<id>_p<n>.<profile>.jpg`.
+- `<split>/<id>.pdf`, `<split>/<id>_p<n>.jpg` (300 dpi), `<split>/<id>_p<n>.<profile>.jpg`.
 
 ## Known gaps
 
