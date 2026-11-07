@@ -6,7 +6,8 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --froze
 
 FROM deps AS build
 ARG PRODUCT_NAME=InvoiceLens
-ENV PRODUCT_NAME=$PRODUCT_NAME NEXT_TELEMETRY_DISABLED=1
+ARG SITE_URL=http://localhost
+ENV PRODUCT_NAME=$PRODUCT_NAME SITE_URL=$SITE_URL NEXT_TELEMETRY_DISABLED=1
 COPY . .
 RUN pnpm build
 

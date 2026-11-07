@@ -65,7 +65,57 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
+      - run: pnpm test
       - run: pnpm build
+
+  evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: evals
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy .
+      - run: uv run pytest -q
+      - name: Eval smoke (50 documents, recorded responses, no network)
+        run: uv run python run.py --backend recorded --recorded fixtures/smoke.jsonl
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the stack (fake backend, no API keys)
+        run: docker compose up -d --build --wait
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: cd frontend && pnpm install --frozen-lockfile
+      - run: cd frontend && pnpm exec playwright install --with-deps chromium webkit
+      - name: Playwright on iPhone 13, Pixel 7, iPad and 1440 px desktop (axe included)
+        run: cd frontend && pnpm e2e
+      - name: Lighthouse CI (mobile) on / and /benchmarks
+        run: cd frontend && CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") pnpm lhci
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: e2e-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+            frontend/.lighthouseci
+      - if: failure()
+        run: docker compose logs --tail 200
 
   openapi-drift:
     runs-on: ubuntu-latest
@@ -86,7 +136,7 @@ jobs:
       - run: cd frontend && pnpm install --frozen-lockfile
       - run: make types
       - name: Fail if the committed API client is stale
-        run: git diff --exit-code -- frontend/lib/api || (echo "Run 'make types' and commit the result." && exit 1)
+        run: git diff --exit-code -- frontend/lib/api frontend/lib/generated frontend/tests/fixtures || (echo "Run 'make types' and commit the result." && exit 1)
 
   migrations:
     runs-on: ubuntu-latest

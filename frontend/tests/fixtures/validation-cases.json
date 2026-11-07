@@ -1,0 +1,807 @@
+{
+  "today": "2026-10-20",
+  "cases": [
+    {
+      "name": "valid intra-state",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": []
+    },
+    {
+      "name": "valid inter-state",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "27AAICD5570D1ZO",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "27-Maharashtra",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "0.00",
+            "sgst": "0.00",
+            "igst": "4499.82",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "0.00",
+            "sgst": "0.00",
+            "igst": "252.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "0.00",
+        "total_sgst": "0.00",
+        "total_igst": "4751.82",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": []
+    },
+    {
+      "name": "bad supplier GSTIN checksum",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZA",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": ["gstin.checksum|supplier.gstin|error"]
+    },
+    {
+      "name": "malformed buyer GSTIN",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAICD5570",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": ["gstin.format|buyer.gstin|error"]
+    },
+    {
+      "name": "unknown state code in GSTIN",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "28AAICD5570D1ZK",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": ["gstin.checksum|buyer.gstin|error", "gstin.state_code|buyer.gstin|error"]
+    },
+    {
+      "name": "grand total off",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31201.00",
+        "amount_in_words": null
+      },
+      "failed": ["arith.grand_total|grand_total|error"]
+    },
+    {
+      "name": "CGST differs from SGST",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2385.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": [
+        "arith.grand_total|grand_total|error",
+        "arith.sum|total_sgst|error",
+        "tax.cgst_ne_sgst|total_sgst|error"
+      ]
+    },
+    {
+      "name": "IGST on intra-state",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "0.00",
+            "sgst": "0.00",
+            "igst": "4499.82",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "0.00",
+            "sgst": "0.00",
+            "igst": "252.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "0.00",
+        "total_sgst": "0.00",
+        "total_igst": "4751.82",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": ["tax.intra_igst|total_igst|error"]
+    },
+    {
+      "name": "line taxable wrong",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "20000.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": [
+        "arith.line_taxable|line_items.0.taxable_value|error",
+        "arith.line_tax|line_items.0.cgst|error",
+        "arith.line_tax|line_items.0.sgst|error",
+        "arith.sum|total_taxable|error"
+      ]
+    },
+    {
+      "name": "bad HSN",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "84A1",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": ["hsn.format|line_items.0.hsn_sac|error"]
+    },
+    {
+      "name": "future date",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2027-01-01",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": ["date.future|invoice_date|error"]
+    },
+    {
+      "name": "pre-GST date",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "29AAFCM4071R1ZR",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2017-06-30",
+        "place_of_supply": "29-Karnataka",
+        "reverse_charge": false,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "2249.91",
+            "sgst": "2249.91",
+            "igst": "0.00",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "126.00",
+            "sgst": "126.00",
+            "igst": "0.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "2375.91",
+        "total_sgst": "2375.91",
+        "total_igst": "0.00",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": ["date.pre_gst|invoice_date|error"]
+    },
+    {
+      "name": "reverse charge warning",
+      "invoice": {
+        "supplier": {
+          "name": "Supplier Pvt Ltd",
+          "gstin": "29AAICD5570D1ZK",
+          "address": null,
+          "state_code": "29"
+        },
+        "buyer": {
+          "name": "Buyer Ltd",
+          "gstin": "27AAICD5570D1ZO",
+          "address": null,
+          "state_code": null
+        },
+        "invoice_number": "INV/2025-26/0042",
+        "invoice_date": "2025-06-14",
+        "place_of_supply": "27-Maharashtra",
+        "reverse_charge": true,
+        "irn": null,
+        "line_items": [
+          {
+            "description": "Steel almirah",
+            "hsn_sac": "94032010",
+            "quantity": "2",
+            "unit": "NOS",
+            "rate": "12499.50",
+            "discount": null,
+            "taxable_value": "24999.00",
+            "gst_rate": "18",
+            "cgst": "0.00",
+            "sgst": "0.00",
+            "igst": "4499.82",
+            "cess": "0.00"
+          },
+          {
+            "description": "Installation service",
+            "hsn_sac": "998729",
+            "quantity": "1",
+            "unit": "NOS",
+            "rate": "1500",
+            "discount": "100.00",
+            "taxable_value": "1400.00",
+            "gst_rate": "18",
+            "cgst": "0.00",
+            "sgst": "0.00",
+            "igst": "252.00",
+            "cess": "0.00"
+          }
+        ],
+        "total_taxable": "26399.00",
+        "total_cgst": "0.00",
+        "total_sgst": "0.00",
+        "total_igst": "4751.82",
+        "total_cess": "0.00",
+        "round_off": "0.18",
+        "grand_total": "31151.00",
+        "amount_in_words": null
+      },
+      "failed": ["tax.reverse_charge|reverse_charge|warning"]
+    }
+  ]
+}
