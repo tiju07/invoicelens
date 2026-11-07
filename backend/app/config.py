@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     vllm_base_url: str | None = None
     vllm_model: str | None = None
     vllm_api_key: SecretStr | None = None
+    # Modal L4 list price (https://modal.com/pricing, read 2026-11-07): $0.000222/s.
+    vllm_gpu_usd_per_hour: Decimal = Decimal("0.7992")
 
     default_backend: str = "fake"
     agreement_backend: str | None = None  # optional second backend for agreement scoring

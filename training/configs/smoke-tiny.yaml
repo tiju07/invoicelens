@@ -1,0 +1,11 @@
+# CPU plumbing check with a tiny random model (no learning happens): `make train-smoke`.
+name: smoke-tiny
+base_model: trl-internal-testing/tiny-Qwen3VLForConditionalGeneration
+dataset: synth-v1
+lora_r: 4
+lora_alpha: 8
+batch_size: 1
+max_length: 4096
+min_pixels: 3136
+max_pixels: 50176
+gpu: none

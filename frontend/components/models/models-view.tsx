@@ -131,8 +131,8 @@ export function ModelsView() {
             Model versions
           </h2>
           <p className="text-muted-foreground max-w-prose text-sm">
-            Fine-tuned models registered from training runs. The active one serves the fine-tuned
-            backend.
+            Fine-tuned models registered from training runs. Activating one records it as the live
+            version; <code>training/promote.py</code> points the GPU endpoint at its files.
           </p>
         </div>
         {models.isPending ? (

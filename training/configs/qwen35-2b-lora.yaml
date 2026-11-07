@@ -1,0 +1,14 @@
+# Small model, LoRA in bf16. Fits a single L40S (48 GB) comfortably.
+name: qwen35-2b-lora-synth-v1
+base_model: Qwen/Qwen3.5-2B
+dataset: synth-v1
+qlora: false
+lora_r: 16
+lora_alpha: 32
+epochs: 3
+batch_size: 2
+grad_accum: 8
+learning_rate: 1.0e-4
+max_pixels: 1003520  # 1280 x 28 x 28: about 1,280 visual tokens per page
+seed: 1234
+gpu: L40S

@@ -88,6 +88,15 @@ jobs:
       - name: Eval smoke (50 documents, recorded responses, no network)
         run: uv run python run.py --backend recorded --recorded fixtures/smoke.jsonl
 
+  training:
+    # Lint only: the GPU stack (torch, vLLM) is too heavy for CI; `make train-smoke` runs it on CPU.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      # serving/ has no config of its own; run from training/ so it gets the same rules.
+      - run: cd training && uvx ruff@0.17.4 check . ../serving && uvx ruff@0.17.4 format --check . ../serving
+
   e2e:
     runs-on: ubuntu-latest
     needs: [backend, frontend]

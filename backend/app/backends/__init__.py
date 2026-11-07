@@ -22,4 +22,8 @@ def get_backend(name: str) -> ExtractionBackend:
         from app.backends.ocr_llm import OcrLLM
 
         return OcrLLM()
-    raise BackendUnavailableError(f"Backend {name!r} is not available yet")
+    if name == "vllm_vlm":
+        from app.backends.vllm_vlm import VllmVLM
+
+        return VllmVLM()
+    raise BackendUnavailableError(f"Backend {name!r} is not available")

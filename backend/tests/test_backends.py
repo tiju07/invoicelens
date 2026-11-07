@@ -188,3 +188,36 @@ async def test_azure_request_shape(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert result.extraction is not None
     assert result.cost_usd is None  # Azure prices depend on the deployment; never guessed
+
+
+async def test_vllm_backend_uses_guided_json_and_latency_cost(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.backends.vllm_vlm import VllmVLM
+
+    monkeypatch.setenv("VLLM_BASE_URL", "https://example--invoicelens-vllm-serve.modal.run/")
+    monkeypatch.setenv("VLLM_MODEL", "invoicelens")
+    monkeypatch.setenv("VLLM_API_KEY", "secret")
+    get_settings.cache_clear()
+    backend = VllmVLM()
+    get_settings.cache_clear()
+    assert (
+        str(backend.client.base_url).rstrip("/")
+        == "https://example--invoicelens-vllm-serve.modal.run/v1"
+    )
+    seen: dict[str, Any] = {}
+
+    async def parse(**kwargs: Any) -> SimpleNamespace:
+        seen.update(kwargs)
+        message = SimpleNamespace(
+            parsed=Extraction(invoice=from_invoice(invoice()), uncertain_fields=[]), refusal=None
+        )
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=message)], usage=None, model="invoicelens"
+        )
+
+    backend.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(parse=parse)))  # type: ignore[assignment]
+    result = await backend.extract([PAGE])
+    assert seen["response_format"] is Extraction  # vLLM turns the schema into guided decoding
+    assert result.cost_usd is not None
+    assert result.cost_usd < Decimal("0.01")

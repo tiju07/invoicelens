@@ -20,6 +20,8 @@ function describe(e: StageEvent): string {
   switch (e.event) {
     case "stage":
       if (d.stage === "rendering") return "Rendering pages";
+      if (d.stage === "extracting" && d.backend === "vllm_vlm")
+        return "Reading the invoice with the fine-tuned model (if it was idle, it starts up first, so this step takes longer)";
       if (d.stage === "extracting")
         return `Reading the invoice with ${BACKEND_NAMES[String(d.backend)] ?? d.backend}`;
       if (d.stage === "repairing")

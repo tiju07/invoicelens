@@ -32,9 +32,30 @@ eval-smoke: ## 50-document scoring smoke test on recorded responses (no network,
 samples: ## Rebuild the demo samples from data/synth (after `make synth`)
 	cd backend && uv run python -m scripts.build_samples ../data/synth
 
+dataset: ## Build the fine-tuning dataset from data/synth (NAME=synth-v1)
+	cd evals && uv run python ../training/build_dataset.py --name $${NAME:-synth-v1}
+
+train-smoke: ## Two training steps of a tiny model on CPU: checks the training code, costs nothing
+	cd training && uv run python train.py configs/smoke-tiny.yaml --smoke
+
+train-calibrate: ## Paid: ~10 GPU steps to measure throughput (CONFIG=configs/qwen35-2b-lora.yaml); prints the cap and asks
+	cd training && uv run modal run modal_app.py --config $${CONFIG:-configs/qwen35-2b-lora.yaml} --action calibrate
+
+train: ## Paid: full fine-tune; prints the estimate from measured throughput and asks first
+	cd training && uv run modal run modal_app.py --config $${CONFIG:-configs/qwen35-2b-lora.yaml} --action train
+
+train-merge: ## Paid (minutes): merge the adapter and quantise to FP8
+	cd training && uv run modal run modal_app.py --config $${CONFIG:-configs/qwen35-2b-lora.yaml} --action merge
+
+serve-deploy: ## Deploy the scale-to-zero vLLM endpoint on Modal (costs only while it serves)
+	cd training && uv run modal deploy ../serving/modal_vllm.py
+
+serve-bench: ## Paid: cold start, throughput at concurrency 1/4/16, p50/p95 -> evals/results/serving.json
+	cd serving && uv run --project ../evals python bench.py
+
 types: ## Regenerate the frontend API client and validation fixtures from the backend
 	cd backend && uv run python -m scripts.export_openapi > ../frontend/lib/api/openapi.json
 	cd backend && uv run python -m scripts.export_frontend_fixtures
 	cd frontend && pnpm types
 
-.PHONY: help up down seed test synth samples e2e eval-smoke types
+.PHONY: help up down seed test synth samples e2e eval-smoke dataset train-smoke train-calibrate train train-merge serve-deploy serve-bench types
