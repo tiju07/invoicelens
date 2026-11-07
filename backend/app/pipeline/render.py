@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 
 # PDFium is not thread-safe: two renders at once crash the process. Workers render in threads
 # (asyncio.to_thread), so every PDFium call goes through this lock.
-# ponytail: one lock per process; scale out with more worker processes if rendering is the bottleneck.
+# ponytail: one lock per process; add worker processes if rendering becomes the bottleneck.
 PDFIUM_LOCK = threading.Lock()
 
 PDF_MAGIC = b"%PDF"

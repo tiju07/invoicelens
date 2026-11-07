@@ -27,7 +27,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy .
-      - run: uv run pytest -q # testcontainers starts Postgres + Redis on the runner's Docker
+      - name: Tests (testcontainers starts Postgres, Redis and S3 on the runner's Docker)
+        run: uv run pytest -q --cov=app.validators --cov=app.pipeline --cov=app.backends --cov-fail-under=85
 
   synth:
     runs-on: ubuntu-latest
@@ -82,6 +83,8 @@ jobs:
       - run: uv run ruff check . && uv run ruff format --check .
       - run: uv run mypy .
       - run: uv run pytest -q
+      - name: Real test set never used for training
+        run: uv run python check_leakage.py
       - name: Eval smoke (50 documents, recorded responses, no network)
         run: uv run python run.py --backend recorded --recorded fixtures/smoke.jsonl
 

@@ -15,6 +15,8 @@ function onAuthError(error: unknown) {
     error.status === 401 &&
     !location.pathname.startsWith("/login")
   ) {
+    // Runs in the query cache, outside React, so there is no router to use here.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     location.assign(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
   }
 }

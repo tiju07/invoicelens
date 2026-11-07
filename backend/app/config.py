@@ -2,7 +2,7 @@ from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKENDS = ("anthropic_vlm", "azure_openai_vlm", "ocr_llm", "vllm_vlm", "fake")
@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     demo_upload_ttl_min: int = 60
 
     anthropic_api_key: SecretStr | None = None
+
     vlm_model_frontier: str = "claude-sonnet-5-5"
     llm_model_fast: str = "claude-haiku-5-5"
     # None = the model's default effort. Kept configurable so the benchmark can sweep it.
@@ -59,6 +60,17 @@ class Settings(BaseSettings):
     job_timeout_s: int = 300
 
     benchmarks_path: Path = Path(__file__).parent.parent / "benchmarks" / "summary.json"
+
+    @field_validator(
+        "s3_endpoint", "s3_access_key", "s3_secret_key", "anthropic_api_key", "anthropic_effort",
+        "azure_openai_endpoint", "azure_openai_api_key", "azure_openai_deployment",
+        "azure_openai_api_version", "vllm_base_url", "vllm_model", "vllm_api_key",
+        "agreement_backend", mode="before",
+    )  # fmt: skip
+    @classmethod
+    def _blank_is_unset(cls, v: object) -> object:
+        """`KEY=` in .env (as .env.example ships) means "not configured", not an empty secret."""
+        return None if v == "" else v
 
     @property
     def secure_cookies(self) -> bool:

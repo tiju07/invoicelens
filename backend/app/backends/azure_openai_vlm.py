@@ -10,7 +10,7 @@ from app.backends.base import (
     RepairRequest,
     Stopwatch,
 )
-from app.backends.prompt import SYSTEM, USER, previous_json, repair_message
+from app.backends.prompt import SYSTEM_IMAGES, USER, previous_json, repair_message
 from app.config import get_settings
 from app.pricing import cost_usd
 from app.schemas.draft import Extraction
@@ -38,7 +38,7 @@ class AzureOpenAIVLM:
             for p in pages
         ]
         messages: list[dict[str, object]] = [
-            {"role": "system", "content": SYSTEM},
+            {"role": "system", "content": SYSTEM_IMAGES},
             {"role": "user", "content": [*images, {"type": "text", "text": USER}]},
         ]
         if repair:

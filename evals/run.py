@@ -23,7 +23,7 @@ from typing import Any
 
 from app.backends import get_backend
 from app.backends.base import BackendResult, ExtractionBackend, PageImage, RepairRequest
-from app.backends.prompt import SYSTEM
+from app.backends.prompt import SYSTEM_IMAGES as SYSTEM
 from app.config import get_settings
 from app.pipeline.extract import run_pipeline
 from app.pricing import PRICES

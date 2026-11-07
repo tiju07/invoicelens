@@ -32,6 +32,11 @@ test("owner: models page and dataset export", async ({ page }, testInfo) => {
   await expect(page.getByRole("heading", { name: "Models and training data" })).toBeVisible();
   await expectAccessible(page, testInfo, "models");
   await expectNoHorizontalScroll(page);
+  await page.goto("/app/redact");
+  await expect(page.getByRole("heading", { name: "Redact before you upload" })).toBeVisible();
+  await expectAccessible(page, testInfo, "redact");
+  await expectNoHorizontalScroll(page);
+  await page.goto("/app/models");
   await page.getByRole("button", { name: "Export reviewed invoices" }).click();
   // A fresh owner has no reviewed invoices yet: the API says so and the UI shows it.
   await expect(page.getByText(/No approved, human-reviewed documents yet|Exported/)).toBeVisible();

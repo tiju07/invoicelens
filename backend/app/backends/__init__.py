@@ -18,4 +18,8 @@ def get_backend(name: str) -> ExtractionBackend:
         from app.backends.azure_openai_vlm import AzureOpenAIVLM
 
         return AzureOpenAIVLM()
+    if name == "ocr_llm":
+        from app.backends.ocr_llm import OcrLLM
+
+        return OcrLLM()
     raise BackendUnavailableError(f"Backend {name!r} is not available yet")
