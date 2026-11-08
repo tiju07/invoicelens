@@ -26,8 +26,8 @@ measured.
   - intra- vs inter-state tax logic
   - arithmetic within ₹1
   - HSN format, dates and IRN format
-  - the signed e-invoice QR code, when there is one: it is ground truth for GSTINs, invoice
-    number, date and total
+  - the e-invoice QR code, when there is one: its payload is compared with the extracted GSTINs,
+    invoice number, date and total (the QR's signature is not verified yet)
 - **Repairs once.** Failed checks go back to the model. The answer is kept only if it has fewer
   errors.
 - **Routes by confidence.** Clean, high-confidence invoices are approved automatically. The rest
@@ -80,6 +80,8 @@ flowchart LR
 [ARCHITECTURE.md](ARCHITECTURE.md) covers the pipeline, backends, data model and flywheel.
 [SECURITY.md](SECURITY.md) covers where invoice data goes, retention, prompt injection and
 accounts.
+[docs/DEVELOPER_NOTES.md](docs/DEVELOPER_NOTES.md) is the developer walkthrough: where each part
+lives, how each feature works, and what must stay in sync.
 
 ## From v1 to v2
 
@@ -103,8 +105,9 @@ v2 keeps the idea and replaces everything around it:
 
 - **Validators before confidence.** Model probabilities are not calibrated, but GST arithmetic is
   exact. An invoice is auto-approved only when every check passes and no field is in doubt.
-- **The e-invoice QR is ground truth.** It is signed by the government portal, so a value that
-  matches it is trusted, and a value that contradicts it is wrong.
+- **The e-invoice QR is strong evidence.** Its payload comes from the government portal, so a
+  value that contradicts it is flagged, and a value that matches it gets high confidence. The
+  signature is not verified yet, so a forged QR is not detected (see Limitations).
 - **One prompt, one schema for every backend.** The benchmark then compares models, not prompt
   engineering.
 - **Synthetic training data with a held-out-layout test.** No public labelled GST dataset exists,
@@ -158,6 +161,9 @@ publishing community Docker images in October 2025. The app uses only the S3 API
 - The synthetic data has no credit notes, export invoices, reverse-charge invoices or handwritten
   bills, and real-invoice coverage depends on the test set you add.
 - GST rates in the generator approximate the schedule; this is not tax advice.
+- The e-invoice QR's signature is not verified, so a forged QR whose payload matches doctored
+  printed values would raise those fields' confidence. Verifying it against NIC's public key is
+  the fix.
 - PII redaction finds phone numbers, e-mail addresses, Aadhaar numbers, account numbers and
   personal PANs, but not names or addresses. Check every page by eye.
 - The deterministic demo backend knows only the bundled samples. Any other upload gets an empty

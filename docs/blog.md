@@ -28,7 +28,8 @@ on clean digital PDFs and failed silently on everything else.
 - HSN formats and date sanity
 - a cross-check against the e-invoice QR when there is one
 
-The QR payload is ground truth for the GSTINs, invoice number, date and grand total. When a check
+The QR payload is strong evidence for the GSTINs, invoice number, date and grand total. Its
+signature is not verified yet, so it is a cross-check, not proof. When a check
 fails, the model gets one repair attempt with the specific errors listed. The repair is kept only
 if it reduces the error count. What still fails goes to a human, with the failing fields marked.
 

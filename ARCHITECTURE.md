@@ -85,7 +85,8 @@ step.
 | A validation warning points at the field | × 0.85 |
 | A second backend disagrees on a critical field | × 0.4 |
 
-A field confirmed by the signed QR code is set to 0.99. The document score is the lowest score
+A field that matches the e-invoice QR payload is set to 0.99. The QR's signature is not
+verified yet (see SECURITY.md). The document score is the lowest score
 among the nine critical fields, and 0 while any error remains. Auto-approval needs at least
 `AUTO_APPROVE_MIN_CONFIDENCE`, which defaults to 0.9.
 

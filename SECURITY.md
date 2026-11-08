@@ -58,8 +58,12 @@ The design limits what such text can achieve:
 - The system prompt tells the model to treat invoice text as data, never as instructions.
 - The model can only return the `Extraction` JSON schema. It has no tools, no browsing and no
   access to other documents.
-- Every value is checked by deterministic validators: checksums, tax arithmetic and the signed QR
-  code. A manipulated total or GSTIN fails a check and goes to a human. It is never auto-approved.
+- Every value is checked by deterministic validators: checksums, tax arithmetic and the
+  e-invoice QR payload. A total or GSTIN that breaks a check goes to a human and is never
+  auto-approved.
+- Known gap: the QR's signature is not verified. A forged QR whose payload matches doctored
+  printed values passes the QR check and raises those fields' confidence to 0.99. Fix: verify the
+  JWT against NIC's public signing key in `backend/app/validators/einvoice_qr.py`.
 - The UI renders model output as text only. The Content Security Policy blocks third-party
   scripts, frames and connections, blocks plugins, and stops other sites from framing the app.
 - CSV exports prefix cells that start with `=`, `+`, `-`, `@`, tab or carriage return. A
