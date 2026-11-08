@@ -1,0 +1,91 @@
+name: deploy
+
+# Push a tag like v2.0.0: build both images, scan them, push to GHCR, roll the VM forward.
+# Setup (repo settings, an SSH-able VM with Docker): infra/DEPLOY.md. Without the DEPLOY_HOST
+# variable the images are still built, scanned and pushed, and the deploy job is skipped.
+on:
+  push:
+    tags: ["v*"]
+
+concurrency: deploy
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - { name: api, context: backend }
+          - { name: web, context: frontend }
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/invoicelens-${{ matrix.name }}:${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          tags: ${{ env.IMAGE }}
+          build-args: |
+            PRODUCT_NAME=${{ vars.PRODUCT_NAME || 'InvoiceLens' }}
+            SITE_URL=${{ vars.SITE_URL || 'http://localhost' }}
+          cache-from: type=gha,scope=${{ matrix.context }}
+      - name: Trivy (fail on fixable HIGH/CRITICAL)
+        # v0.36.0, pinned to its commit: a tag can be moved, a commit cannot.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ${{ env.IMAGE }}
+          version: v0.76.1
+          # Vulnerabilities only: the secret scanner flags SDK docstrings that mention
+          # {"type": "service_account"}. Images never contain secrets; they come from env vars.
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - run: docker push "$IMAGE"
+
+  deploy:
+    needs: images
+    if: vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    env:
+      TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+      # release.env pins the image tag, so later manual commands on the VM use the same release.
+      COMPOSE: docker compose --env-file .env --env-file release.env -f docker-compose.yml -f docker-compose.prod.yml
+    steps:
+      - uses: actions/checkout@v7
+      - name: SSH key and pinned host key
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Copy compose files, proxy and collector config, benchmark results
+        run: |
+          ssh "$TARGET" mkdir -p invoicelens/infra invoicelens/evals/results
+          scp docker-compose.yml docker-compose.prod.yml "$TARGET:invoicelens/"
+          scp infra/Caddyfile infra/otel-collector.yaml "$TARGET:invoicelens/infra/"
+          scp evals/results/*.json "$TARGET:invoicelens/evals/results/"
+      - name: Pull, migrate, restart
+        # The job's GITHUB_TOKEN can read the images and expires when the job ends.
+        run: |
+          ssh "$TARGET" "cd invoicelens && set -e
+            echo '${{ secrets.GITHUB_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+            printf 'GHCR_OWNER=%s\nIMAGE_TAG=%s\n' '${{ github.repository_owner }}' '${{ github.ref_name }}' > release.env
+            $COMPOSE pull web api worker migrate
+            docker logout ghcr.io
+            $COMPOSE build backup
+            $COMPOSE up -d --no-build --wait --remove-orphans
+            docker image prune -f"

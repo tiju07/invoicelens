@@ -99,14 +99,26 @@ def main() -> None:
             }
         )
     if args.flywheel:
+        # Real test invoices are labelled in the same review UI, so they reach the flywheel export
+        # too. Drop them here; the uploaded file's hash also goes in the manifest so
+        # evals/check_leakage.py can catch any that slip through.
+        real_file = ROOT / "evals" / "real_hashes.txt"
+        real = set(real_file.read_text().split()) if real_file.exists() else set()
+        skipped = 0
         for line in args.flywheel.open():
             r = json.loads(line)
             r["images"] = r["pages"]
-            splits["train"].append(record(r, args.flywheel.parent, "human_reviewed"))
             hashes = [
-                hashlib.sha256((args.flywheel.parent / p).read_bytes()).hexdigest()
-                for p in r["pages"]
+                r["sha256"],
+                *(
+                    hashlib.sha256((args.flywheel.parent / p).read_bytes()).hexdigest()
+                    for p in r["pages"]
+                ),
             ]
+            if real & set(hashes):
+                skipped += 1
+                continue
+            splits["train"].append(record(r, args.flywheel.parent, "human_reviewed"))
             manifest.append(
                 {
                     "id": r["id"],
@@ -115,6 +127,7 @@ def main() -> None:
                     "image_sha256": hashes,
                 }
             )
+        print(f"flywheel: skipped {skipped} real test invoice(s)")
     if args.max_train:
         splits["train"] = splits["train"][: args.max_train]
     for split, recs in splits.items():

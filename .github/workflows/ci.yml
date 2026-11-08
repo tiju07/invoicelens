@@ -185,6 +185,19 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.service }}
-          push: false
+          load: true
+          tags: invoicelens-${{ matrix.service }}:ci
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+      - name: Trivy (fail on fixable HIGH/CRITICAL)
+        # v0.36.0, pinned to its commit: a tag can be moved, a commit cannot.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: invoicelens-${{ matrix.service }}:ci
+          version: v0.76.1
+          # Vulnerabilities only: the secret scanner flags SDK docstrings that mention
+          # {"type": "service_account"}. Images never contain secrets; they come from env vars.
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

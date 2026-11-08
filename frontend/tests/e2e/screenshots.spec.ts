@@ -53,3 +53,44 @@ for (const scheme of ["light", "dark"] as const) {
     }
   });
 }
+
+// README hero: a sample goes through the live stages, then a flagged field is fixed and approved.
+// The recording is converted to docs/demo.gif with ffmpeg afterwards (see README "Screenshots").
+test("hero recording", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const size = { width: 1280, height: 800 };
+  const ctx = await browser.newContext({
+    viewport: size,
+    colorScheme: "light",
+    recordVideo: { dir: "test-results/hero", size },
+  });
+  const page = await ctx.newPage();
+  const sample = sampleNeedingReview();
+  const [field] = Object.entries(sample.persistent_misreads)[0] ?? [""];
+  const right = String(
+    field.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], sample.label),
+  );
+
+  await startDemo(page);
+  const card = page.locator(`[data-sample-id="${sample.id}"]`);
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await card.getByRole("button", { name: "Process this sample" }).click();
+  await card.getByText("Ready for review").waitFor();
+  await page.waitForTimeout(1200);
+  await card.getByRole("link", { name: "Review now" }).click();
+  await page.getByRole("form", { name: "Extracted invoice fields" }).waitFor();
+  await page.waitForTimeout(2000);
+  const input = page.locator(`#f-${field.replace(/\./g, "-")}`).first();
+  await input.scrollIntoViewIfNeeded();
+  await input.click();
+  await input.selectText();
+  await input.pressSequentially(right, { delay: 60 });
+  await input.blur();
+  await page.getByText("No problems").first().waitFor();
+  await page.waitForTimeout(1500);
+  await page.getByRole("button", { name: "Approve" }).click();
+  await page.locator("[data-sonner-toast]").getByText("Approved", { exact: true }).waitFor();
+  await page.waitForTimeout(1500);
+  await ctx.close();
+});

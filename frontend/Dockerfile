@@ -12,6 +12,10 @@ COPY . .
 RUN pnpm build
 
 FROM node:24-alpine
+# The standalone server needs only `node`: drop the bundled package managers and their deps.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+        /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
 COPY --from=build --chown=node /app/.next/standalone ./

@@ -58,4 +58,11 @@ types: ## Regenerate the frontend API client and validation fixtures from the ba
 	cd backend && uv run python -m scripts.export_frontend_fixtures
 	cd frontend && pnpm types
 
-.PHONY: help up down seed test synth samples e2e eval-smoke dataset train-smoke train-calibrate train train-merge serve-deploy serve-bench types
+destroy: ## Stop production on DEPLOY_TARGET (user@host) and delete its volumes (asks first; see infra/DEPLOY.md)
+	@test -n "$(DEPLOY_TARGET)" || (echo "set DEPLOY_TARGET=user@host" && exit 1)
+	@printf "Delete the database, Redis and certificates on $(DEPLOY_TARGET)? Type the host to confirm: " && read ans && test "$$ans" = "$(DEPLOY_TARGET)"
+	ssh $(DEPLOY_TARGET) 'cd invoicelens && docker compose --env-file .env --env-file release.env -f docker-compose.yml -f docker-compose.prod.yml --profile local down -v --rmi all'
+	@echo "Done on the VM. The VM, the S3 bucket (uploads + backups), DNS and the Modal endpoint are"
+	@echo "separate resources: remove them with the commands in infra/DEPLOY.md, section 'Tear down'."
+
+.PHONY: help up down seed test synth samples e2e eval-smoke dataset train-smoke train-calibrate train train-merge serve-deploy serve-bench types destroy
