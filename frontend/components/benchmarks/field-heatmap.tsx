@@ -5,10 +5,10 @@ import { formatPercent } from "@/lib/format";
 export function FieldHeatmap({ backends }: { backends: BackendResult[] }) {
   const fields = Array.from(new Set(backends.flatMap((b) => Object.keys(b.per_field_f1)))).sort();
   return (
-    <div className="bg-card relative overflow-x-auto rounded-lg border">
+    <div className="bg-surface relative overflow-x-auto rounded-lg border">
       <table className="w-full text-xs">
         <caption className="sr-only">Field F1 per field and backend</caption>
-        <thead className="text-muted-foreground border-b">
+        <thead className="text-fg-muted border-b">
           <tr>
             <th scope="col" className="px-2 py-2 text-left font-medium">
               Field
@@ -34,12 +34,12 @@ export function FieldHeatmap({ backends }: { backends: BackendResult[] }) {
                 return (
                   <td
                     key={b.name}
-                    className="num px-2 py-1.5 text-right"
+                    className="tabular px-2 py-1.5 text-right"
                     style={
                       v === undefined
                         ? undefined
                         : {
-                            background: `color-mix(in oklab, var(--chart-1) ${Math.round(v * 55)}%, transparent)`,
+                            background: `color-mix(in oklab, var(--accent) ${Math.round(v * 55)}%, transparent)`,
                           }
                     }
                   >

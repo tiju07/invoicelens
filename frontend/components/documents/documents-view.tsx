@@ -2,12 +2,15 @@
 
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Download, FileStack, Search } from "lucide-react";
+import { Download, FileStack, Search, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "@/lib/toast";
 
-import { Confidence, StatusBadge } from "@/components/common/status";
+import { BACKEND_LABEL, Confidence, StatusBadge, SyntheticBadge } from "@/components/common/status";
+import { ErrorState } from "@/components/common/states";
+import { ScreenHeader } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,15 +18,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState, Input, Skeleton, Tabs } from "@/design-system";
+import { backend } from "@/lib/api/impl";
 import type { DocumentStatus, DocumentSummary } from "@/lib/api/types";
 import { formatDate, formatINR, formatUSD } from "@/lib/format";
 
@@ -31,24 +27,20 @@ import { useDocuments } from "./use-documents";
 
 const features = tableFeatures({});
 const col = createColumnHelper<typeof features, DocumentSummary>();
-const BACKEND_LABEL: Record<string, string> = {
-  anthropic_vlm: "Claude",
-  azure_openai_vlm: "Azure OpenAI",
-  ocr_llm: "OCR + LLM",
-  vllm_vlm: "Fine-tuned VLM",
-  fake: "Offline demo",
-};
 
-const columns = col.columns([
+const baseColumns = [
   col.accessor("filename", {
     header: "File",
     cell: (c) => (
-      <Link
-        href={`/app/review/${c.row.original.id}`}
-        className="block max-w-56 truncate font-medium underline-offset-4 hover:underline"
-      >
-        {c.getValue()}
-      </Link>
+      <span className="flex items-center gap-2">
+        <Link
+          href={`/app/review/${c.row.original.id}`}
+          className="text-fg block max-w-56 truncate font-medium underline-offset-4 hover:underline"
+        >
+          {c.getValue()}
+        </Link>
+        {c.row.original.source === "demo_sample" && <SyntheticBadge />}
+      </span>
     ),
   }),
   col.accessor("supplier_name", {
@@ -57,57 +49,100 @@ const columns = col.columns([
   }),
   col.accessor("invoice_number", {
     header: "Invoice no.",
-    cell: (c) => <span className="font-mono text-xs">{c.getValue() ?? "–"}</span>,
+    cell: (c) => <span className="font-mono text-xs whitespace-nowrap">{c.getValue() ?? "–"}</span>,
   }),
   col.accessor("invoice_date", {
     header: "Date",
-    cell: (c) => <span className="num whitespace-nowrap">{formatDate(c.getValue())}</span>,
+    cell: (c) => <span className="tabular whitespace-nowrap">{formatDate(c.getValue())}</span>,
   }),
   col.accessor("grand_total", {
     header: () => <span className="block text-right">Total</span>,
     cell: (c) => (
-      <span className="num block text-right whitespace-nowrap">{formatINR(c.getValue())}</span>
+      <span className="text-fg tabular block text-right whitespace-nowrap">
+        {formatINR(c.getValue())}
+      </span>
     ),
-  }),
-  col.accessor("backend", {
-    header: "Backend",
-    cell: (c) => BACKEND_LABEL[c.getValue() ?? ""] ?? c.getValue() ?? "–",
   }),
   col.accessor("confidence", {
-    header: "Confidence",
-    cell: (c) => <Confidence value={c.getValue()} />,
-  }),
-  col.accessor("status", { header: "Status", cell: (c) => <StatusBadge status={c.getValue()} /> }),
-  col.accessor("cost_usd", {
-    header: () => <span className="block text-right">Cost</span>,
+    header: () => <span className="block text-right">Confidence</span>,
     cell: (c) => (
-      <span className="num text-muted-foreground block text-right">{formatUSD(c.getValue())}</span>
+      <span className="block text-right">
+        <Confidence value={c.getValue()} />
+      </span>
     ),
   }),
-]);
-
-const STATUSES: { value: DocumentStatus | "all"; label: string }[] = [
-  { value: "all", label: "All statuses" },
-  { value: "needs_review", label: "Needs review" },
-  { value: "approved", label: "Approved" },
-  { value: "processing", label: "Processing" },
-  { value: "queued", label: "Queued" },
-  { value: "failed", label: "Failed" },
+  col.accessor("status", { header: "Status", cell: (c) => <StatusBadge status={c.getValue()} /> }),
 ];
 
-function EmptyState({ filtered }: { filtered: boolean }) {
+// Which backend read the invoice, and what it cost, only vary in the live app; the static demo
+// runs the free offline backend for every document.
+const columns = col.columns(
+  backend.mode === "live"
+    ? [
+        ...baseColumns,
+        col.accessor("backend", {
+          header: "Read by",
+          cell: (c) => (
+            <span className="text-fg-muted whitespace-nowrap">
+              {BACKEND_LABEL[c.getValue() ?? ""] ?? c.getValue() ?? "–"}
+            </span>
+          ),
+        }),
+        col.accessor("cost_usd", {
+          header: () => <span className="block text-right">Cost</span>,
+          cell: (c) => (
+            <span className="text-fg-muted tabular block text-right">
+              {formatUSD(c.getValue())}
+            </span>
+          ),
+        }),
+      ]
+    : baseColumns,
+);
+
+const STATUSES: { id: DocumentStatus | "all"; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "needs_review", label: "Needs review" },
+  { id: "approved", label: "Approved" },
+  { id: "processing", label: "Processing" },
+  { id: "failed", label: "Failed" },
+];
+
+async function download(format: "csv" | "json") {
+  try {
+    const url = await backend.exportUrl(format);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `invoicelens-approved.${format}`;
+    a.click();
+    if (url.startsWith("blob:")) {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success(`Downloaded invoicelens-approved.${format}`, {
+        description: "Built in your browser from the demo workspace. Synthetic data.",
+      });
+    }
+  } catch (e) {
+    toast.error(e instanceof Error ? e.message : "The export failed.");
+  }
+}
+
+function ExportMenu() {
   return (
-    <div className="bg-card flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
-      <FileStack aria-hidden className="text-muted-foreground size-8" />
-      <p className="font-medium">
-        {filtered ? "No documents match these filters." : "No documents yet."}
-      </p>
-      {!filtered && (
-        <Button asChild>
-          <Link href="/app/upload">Upload an invoice</Link>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" className="h-11 sm:h-9">
+          <Download aria-hidden /> Export approved
         </Button>
-      )}
-    </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuItem onSelect={() => void download("json")}>
+          JSON, schema-locked
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void download("csv")}>
+          CSV, one row per line item
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -140,98 +175,105 @@ export function DocumentsView() {
   const paddingBottom = last ? virtualizer.getTotalSize() - last.end : 0;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="relative min-w-0 flex-1 basis-56">
+    <div className="grid min-w-0 gap-5 [&>*]:min-w-0">
+      <ScreenHeader
+        title="Documents"
+        description="Every processed invoice, newest first, with its status and confidence."
+        actions={<ExportMenu />}
+      />
+      <div className="grid gap-3 md:flex md:items-end md:justify-between">
+        <div className="-mb-px [scrollbar-width:none] overflow-x-auto">
+          <Tabs
+            label="Filter by status"
+            items={STATUSES}
+            value={status}
+            onChange={setStatus}
+            className="w-max min-w-full"
+          />
+        </div>
+        <div className="relative md:w-72">
           <label htmlFor="doc-search" className="sr-only">
-            Search by file name
+            Search documents
           </label>
           <Search
             aria-hidden
-            className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            className="text-fg-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
           />
           <Input
             id="doc-search"
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search file names"
-            className="h-11 pl-9"
+            placeholder="File, supplier or invoice number"
+            className="h-11 pl-9 text-sm md:h-9"
           />
         </div>
-        <Select value={status} onValueChange={(v) => setStatus(v as DocumentStatus | "all")}>
-          <SelectTrigger className="h-11 w-44" aria-label="Filter by status">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {STATUSES.map((s) => (
-              <SelectItem key={s.value} value={s.value}>
-                {s.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="h-11">
-              <Download aria-hidden /> Export approved
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <a href="/api/exports?format=csv" download>
-                CSV, one row per line item
-              </a>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <a href="/api/exports?format=json" download>
-                JSON, schema-locked
-              </a>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
 
       {query.isPending ? (
-        <div
-          className="flex flex-col gap-2"
-          role="status"
-          aria-busy="true"
-          aria-label="Loading documents"
-        >
+        <div className="grid gap-2" role="status" aria-busy="true" aria-label="Loading documents">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-12 w-full" />
           ))}
         </div>
       ) : query.isError ? (
-        <div role="alert" className="bg-card flex items-center gap-3 rounded-lg border p-4">
-          {query.error.message}
-          <Button variant="outline" onClick={() => void query.refetch()}>
-            Try again
-          </Button>
-        </div>
+        <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState filtered={filtered} />
+        <EmptyState
+          icon={<FileStack className="size-5" aria-hidden />}
+          title={filtered ? "No documents match" : "No documents yet"}
+          description={
+            filtered
+              ? "Try another status or a shorter search."
+              : "Upload an invoice or run a sample to see it here."
+          }
+          action={
+            filtered ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setStatus("all");
+                  setSearch("");
+                }}
+              >
+                Clear filters
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link href="/app/upload">
+                  <Upload aria-hidden /> Upload an invoice
+                </Link>
+              </Button>
+            )
+          }
+        />
       ) : (
         <>
           {/* Phones: one card per document. */}
-          <ul className="flex flex-col gap-2 sm:hidden" aria-label="Documents">
+          <ul
+            className="divide-line border-line bg-surface divide-y overflow-hidden rounded-lg border md:hidden"
+            aria-label="Documents"
+          >
             {rows.map((d) => (
               <li key={d.id}>
                 <Link
                   href={`/app/review/${d.id}`}
-                  className="bg-card flex flex-col gap-1 rounded-lg border p-3"
+                  className="hover:bg-surface-2 grid gap-1.5 px-4 py-3 transition-colors"
                 >
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 truncate font-medium">
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="text-fg min-w-0 truncate font-medium">
                       {d.supplier_name ?? d.filename}
                     </span>
                     <StatusBadge status={d.status} />
                   </span>
-                  <span className="text-muted-foreground flex justify-between gap-2 text-sm">
-                    <span className="truncate font-mono text-xs">
-                      {d.invoice_number ?? d.filename}
+                  <span className="text-fg-muted flex items-center justify-between gap-3 text-[13px]">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate font-mono text-xs">
+                        {d.invoice_number ?? d.filename}
+                      </span>
+                      {d.source === "demo_sample" && <SyntheticBadge />}
                     </span>
-                    <span className="num text-foreground">{formatINR(d.grand_total)}</span>
+                    <span className="text-fg tabular shrink-0">{formatINR(d.grand_total)}</span>
                   </span>
                 </Link>
               </li>
@@ -239,18 +281,18 @@ export function DocumentsView() {
           </ul>
           <div
             ref={scrollRef}
-            className="bg-card hidden max-h-[70vh] overflow-auto rounded-lg border sm:block"
+            className="border-line bg-surface relative hidden max-h-[70vh] overflow-auto rounded-lg border md:block"
           >
-            <table className="w-full text-sm">
+            <table className="w-full border-collapse text-left text-[13px]">
               <caption className="sr-only">Documents, newest first</caption>
-              <thead className="bg-card sticky top-0 z-10 border-b">
+              <thead className="bg-bg-subtle sticky top-0 z-10">
                 {table.getHeaderGroups().map((hg) => (
                   <tr key={hg.id}>
                     {hg.headers.map((h) => (
                       <th
                         key={h.id}
                         scope="col"
-                        className="text-muted-foreground px-3 py-2.5 text-left font-medium whitespace-nowrap"
+                        className="label border-line border-b px-4 py-2.5 whitespace-nowrap"
                       >
                         {h.isPlaceholder ? null : <table.FlexRender header={h} />}
                       </th>
@@ -266,14 +308,17 @@ export function DocumentsView() {
                   return (
                     <tr
                       key={row.id}
-                      className="hover:bg-muted/60 cursor-pointer border-b last:border-0"
+                      className="hover:bg-surface-2 cursor-pointer transition-colors duration-100"
                       onClick={(e) => {
                         if ((e.target as HTMLElement).closest("a")) return;
                         router.push(`/app/review/${row.original.id}`);
                       }}
                     >
                       {row.getAllCells().map((cell) => (
-                        <td key={cell.id} className="h-12 px-3 align-middle">
+                        <td
+                          key={cell.id}
+                          className="border-line text-fg-2 h-12 border-b px-4 align-middle"
+                        >
                           <table.FlexRender cell={cell} />
                         </td>
                       ))}
@@ -284,9 +329,7 @@ export function DocumentsView() {
               </tbody>
             </table>
           </div>
-          {query.isFetchingNextPage && (
-            <p className="text-muted-foreground text-sm">Loading more…</p>
-          )}
+          {query.isFetchingNextPage && <p className="text-fg-muted text-sm">Loading more</p>}
         </>
       )}
     </div>

@@ -1,3 +1,11 @@
 pnpm-lock.yaml
 .next
 next-env.d.ts
+out
+test-results
+playwright-report
+# Vendored as-is from ~/Desktop/PlayingAround/design-system (formatted there).
+design-system
+# Written by backend/scripts/export_static_fixtures.py and copied from evals/results.
+fixtures/pipeline-runs.json
+lib/generated/ocr-pilot.json

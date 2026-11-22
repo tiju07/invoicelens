@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/design-system";
 
 function ShellFallback() {
   return (
@@ -9,7 +9,7 @@ function ShellFallback() {
       role="status"
       aria-busy="true"
       aria-label="Loading your workspace"
-      className="flex min-h-dvh flex-col gap-4 p-6"
+      className="flex min-h-dvh flex-col gap-4 p-5"
     >
       <Skeleton className="h-8 w-48" />
       <Skeleton className="h-64 w-full" />

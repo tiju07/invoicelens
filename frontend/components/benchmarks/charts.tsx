@@ -20,8 +20,8 @@ import { Button } from "@/components/ui/button";
 import type { Benchmarks } from "@/lib/benchmarks";
 import { formatPercent, formatUSD } from "@/lib/format";
 
-const AXIS = { fill: "var(--muted-foreground)", fontSize: 12 };
-const GRID = "var(--border)";
+const AXIS = { fill: "var(--fg-muted)", fontSize: 12 };
+const GRID = "var(--line)";
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 // Recharts passes formatter values as `ValueType | undefined`; coerce once here.
 const fPct1 = (v: unknown) => formatPercent(Number(v), 1);
@@ -29,9 +29,9 @@ const fPct0 = (v: unknown) => pct(Number(v));
 const fSec = (v: unknown) => `${Number(v).toFixed(1)} s`;
 const fScatter = (v: unknown, n: unknown) => (n === "Field F1" ? fPct1(v) : formatUSD(Number(v)));
 const SPLITS = [
-  { key: "test_seen", label: "Seen templates", color: "var(--chart-1)" },
-  { key: "test_unseen", label: "Unseen templates", color: "var(--chart-2)" },
-  { key: "real", label: "Real invoices", color: "var(--chart-3)" },
+  { key: "test_seen", label: "Seen templates", color: "var(--accent)" },
+  { key: "test_unseen", label: "Unseen templates", color: "var(--info)" },
+  { key: "real", label: "Real invoices", color: "var(--warning)" },
 ] as const;
 
 function ChartCard({
@@ -49,11 +49,11 @@ function ChartCard({
 }) {
   const [asTable, setAsTable] = useState(false);
   return (
-    <figure className="bg-card flex flex-col gap-3 rounded-lg border p-4">
+    <figure className="bg-surface flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <figcaption>
-          <span className="block font-semibold">{title}</span>
-          <span className="text-muted-foreground block text-sm">{description}</span>
+          <span className="block font-medium">{title}</span>
+          <span className="text-fg-muted block text-sm">{description}</span>
         </figcaption>
         <Button
           variant="outline"
@@ -82,7 +82,7 @@ function ChartCard({
 function SimpleTable({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
     <table className="w-full text-sm">
-      <thead className="text-muted-foreground border-b text-left">
+      <thead className="text-fg-muted border-b text-left">
         <tr>
           {head.map((h, i) => (
             <th key={h} scope="col" className={`px-2 py-1.5 font-medium ${i ? "text-right" : ""}`}>
@@ -100,7 +100,7 @@ function SimpleTable({ head, rows }: { head: string[]; rows: (string | number)[]
                   {c}
                 </th>
               ) : (
-                <td key={i} className="num px-2 py-1.5 text-right">
+                <td key={i} className="tabular px-2 py-1.5 text-right">
                   {c}
                 </td>
               ),
@@ -165,11 +165,11 @@ export default function BenchmarkCharts({ data }: { data: Benchmarks }) {
             axisLine={false}
             tickLine={false}
           />
-          <Tooltip formatter={fPct1} cursor={{ fill: "var(--muted)" }} />
+          <Tooltip formatter={fPct1} cursor={{ fill: "var(--surface-2)" }} />
           <Bar
             dataKey="value"
             name="Field F1"
-            fill="var(--chart-1)"
+            fill="var(--accent)"
             radius={[0, 4, 4, 0]}
             maxBarSize={22}
           >
@@ -177,7 +177,7 @@ export default function BenchmarkCharts({ data }: { data: Benchmarks }) {
               dataKey="value"
               position="right"
               formatter={fPct1}
-              fill="var(--foreground)"
+              fill="var(--fg)"
               fontSize={12}
             />
           </Bar>
@@ -222,7 +222,7 @@ export default function BenchmarkCharts({ data }: { data: Benchmarks }) {
             axisLine={false}
             tickLine={false}
           />
-          <Tooltip formatter={fPct1} cursor={{ fill: "var(--muted)" }} />
+          <Tooltip formatter={fPct1} cursor={{ fill: "var(--surface-2)" }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           {splitsPresent.map((s) => (
             <Bar
@@ -237,7 +237,7 @@ export default function BenchmarkCharts({ data }: { data: Benchmarks }) {
                 dataKey={s.key}
                 position="right"
                 formatter={fPct0}
-                fill="var(--foreground)"
+                fill="var(--fg)"
                 fontSize={11}
               />
             </Bar>
@@ -277,8 +277,8 @@ export default function BenchmarkCharts({ data }: { data: Benchmarks }) {
             <ZAxis range={[90, 90]} />
             <Tooltip formatter={fScatter} />
             {/* One colour: identity comes from the direct labels, so any number of backends stays readable. */}
-            <Scatter data={scatter} fill="var(--chart-1)" stroke="var(--card)" strokeWidth={2}>
-              <LabelList dataKey="name" position="top" fill="var(--foreground)" fontSize={11} />
+            <Scatter data={scatter} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2}>
+              <LabelList dataKey="name" position="top" fill="var(--fg)" fontSize={11} />
             </Scatter>
           </ScatterChart>
         </ChartCard>
@@ -313,19 +313,19 @@ export default function BenchmarkCharts({ data }: { data: Benchmarks }) {
               axisLine={false}
               tickLine={false}
             />
-            <Tooltip formatter={fSec} cursor={{ fill: "var(--muted)" }} />
+            <Tooltip formatter={fSec} cursor={{ fill: "var(--surface-2)" }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar
               dataKey="p50"
               name="Median"
-              fill="var(--chart-1)"
+              fill="var(--accent)"
               radius={[0, 4, 4, 0]}
               maxBarSize={12}
             />
             <Bar
               dataKey="p95"
               name="95th percentile"
-              fill="var(--chart-2)"
+              fill="var(--info)"
               radius={[0, 4, 4, 0]}
               maxBarSize={12}
             />

@@ -1,14 +1,17 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Download, ImageUp, Plus, Trash2, Upload } from "lucide-react";
-import Link from "next/link";
+import { Download, EyeOff, FileImage, ImageUp, Plus, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
-import { uploadFile } from "@/components/upload/upload-file";
+import { EmptyState } from "@/design-system";
+import { backend } from "@/lib/api/impl";
+
+/** A synthetic sample page to try the tool on (same-origin static file in the demo build). */
+const SAMPLE_PAGE = "/demo/pages/sample-04-p1.webp";
 
 type Box = { id: number; x: number; y: number; w: number; h: number }; // image pixels
 
@@ -40,7 +43,7 @@ export function RedactTool() {
       ctx.fillStyle = "#000";
       ctx.fillRect(b.x, b.y, b.w, b.h);
       if (b.id === selected) {
-        ctx.strokeStyle = "#3340a0";
+        ctx.strokeStyle = "#0f766e";
         ctx.lineWidth = Math.max(3, image.naturalWidth / 400);
         ctx.strokeRect(b.x, b.y, b.w, b.h);
       }
@@ -59,13 +62,16 @@ export function RedactTool() {
       toast.error("Choose a JPEG or PNG. For PDFs, use the command-line redaction script.");
       return;
     }
-    const url = URL.createObjectURL(file);
+    loadUrl(URL.createObjectURL(file), file.name.replace(/\.[^.]+$/, ""));
+  };
+
+  const loadUrl = (url: string, label: string) => {
     const img = new Image();
     img.onload = () => {
       setImage(img);
       setBoxes([]);
       setSelected(null);
-      setName(file.name.replace(/\.[^.]+$/, ""));
+      setName(label);
     };
     img.src = url;
   };
@@ -103,7 +109,7 @@ export function RedactTool() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button asChild variant="outline" className="min-h-11">
+        <Button asChild variant="outline" className="h-11 cursor-pointer sm:h-9">
           <label>
             <ImageUp aria-hidden /> Open an image
             <input
@@ -114,11 +120,18 @@ export function RedactTool() {
             />
           </label>
         </Button>
+        <Button
+          variant="ghost"
+          className="h-11 sm:h-9"
+          onClick={() => loadUrl(SAMPLE_PAGE, "sample-04-phone-photo")}
+        >
+          <FileImage aria-hidden /> Use a synthetic sample
+        </Button>
         {image && (
           <>
             <Button
               variant="outline"
-              className="min-h-11"
+              className="h-11 sm:h-9"
               onClick={() => {
                 const id = nextId.current++;
                 const w = image.naturalWidth / 4;
@@ -140,7 +153,7 @@ export function RedactTool() {
             </Button>
             <Button
               variant="outline"
-              className="min-h-11"
+              className="h-11 sm:h-9"
               onClick={async () => {
                 const blob = await exportBlob();
                 const a = document.createElement("a");
@@ -151,29 +164,31 @@ export function RedactTool() {
             >
               <Download aria-hidden /> Download redacted PNG
             </Button>
-            <Button
-              className="min-h-11"
-              onClick={async () => {
-                try {
-                  const blob = await exportBlob();
-                  const res = await uploadFile(
-                    new File([blob], `${name}-redacted.png`, { type: "image/png" }),
-                    () => undefined,
-                  );
-                  void queryClient.invalidateQueries({ queryKey: ["documents"] });
-                  toast.success("Uploaded", {
-                    action: {
-                      label: "Review",
-                      onClick: () => router.push(`/app/review/${res.document.id}`),
-                    },
-                  });
-                } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "Upload failed.");
-                }
-              }}
-            >
-              <Upload aria-hidden /> Upload redacted
-            </Button>
+            {backend.mode === "live" && (
+              <Button
+                className="h-11 sm:h-9"
+                onClick={async () => {
+                  try {
+                    const blob = await exportBlob();
+                    const res = await backend.upload(
+                      new File([blob], `${name}-redacted.png`, { type: "image/png" }),
+                      () => undefined,
+                    );
+                    void queryClient.invalidateQueries({ queryKey: ["documents"] });
+                    toast.success("Uploaded", {
+                      action: {
+                        label: "Review",
+                        onClick: () => router.push(`/app/review/${res.document.id}`),
+                      },
+                    });
+                  } catch (e) {
+                    toast.error(e instanceof Error ? e.message : "Upload failed.");
+                  }
+                }}
+              >
+                <Upload aria-hidden /> Upload redacted
+              </Button>
+            )}
           </>
         )}
       </div>
@@ -184,7 +199,7 @@ export function RedactTool() {
             tabIndex={0}
             role="img"
             aria-label={`${name}, with ${boxes.length} redaction box${boxes.length === 1 ? "" : "es"}. Arrow keys move the selected box; Shift with arrows resizes it.`}
-            className="bg-muted h-auto w-full cursor-crosshair touch-none rounded-lg border focus-visible:ring-2"
+            className="border-line bg-surface-2 h-auto w-full cursor-crosshair touch-none rounded-lg border"
             onKeyDown={moveSelected}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -213,11 +228,11 @@ export function RedactTool() {
             }}
           />
           <section aria-labelledby="boxes-title" className="flex flex-col gap-2">
-            <h2 id="boxes-title" className="font-semibold">
+            <h2 id="boxes-title" className="text-fg text-sm font-medium">
               Redaction boxes
             </h2>
             {boxes.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-fg-muted text-sm">
                 Drag across names, phone numbers, addresses and account numbers, or use Add box.
               </p>
             ) : (
@@ -226,7 +241,7 @@ export function RedactTool() {
                   <li key={b.id} className="flex items-center gap-2">
                     <Button
                       variant={b.id === selected ? "secondary" : "ghost"}
-                      className="min-h-11 flex-1 justify-start"
+                      className="h-11 flex-1 justify-start sm:h-9"
                       onClick={() => setSelected(b.id)}
                       aria-pressed={b.id === selected}
                     >
@@ -247,16 +262,15 @@ export function RedactTool() {
           </section>
         </div>
       ) : (
-        <p className="text-muted-foreground bg-card rounded-lg border p-6 text-sm">
-          Open a photo or scan of an invoice. Everything happens in this browser tab until you
-          choose to upload the redacted copy. For PDFs and batches, use{" "}
-          <code className="font-mono">backend/scripts/redact.py</code>, which also finds phone
-          numbers, e-mail addresses and account numbers automatically. Back to{" "}
-          <Link href="/app/upload" className="underline">
-            upload
-          </Link>
-          .
-        </p>
+        <EmptyState
+          icon={<EyeOff className="size-5" aria-hidden />}
+          title="Open an invoice image"
+          description={
+            backend.mode === "static"
+              ? "Open a JPEG or PNG, or use a synthetic sample. Everything happens in this browser tab; nothing is uploaded. For PDFs and batches, the repository has backend/scripts/redact.py."
+              : "Open a JPEG or PNG. Everything happens in this browser tab until you choose to upload the redacted copy. For PDFs and batches, use backend/scripts/redact.py, which also finds phone numbers, e-mail addresses and account numbers."
+          }
+        />
       )}
     </div>
   );

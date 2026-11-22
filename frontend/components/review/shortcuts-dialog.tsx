@@ -35,7 +35,9 @@ export function ShortcutsDialog({
           {SHORTCUTS.map(([keys, what]) => (
             <div key={keys} className="contents">
               <dt>
-                <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">{keys}</kbd>
+                <kbd className="border-line bg-surface-2 text-fg rounded-sm border px-1.5 py-0.5 font-mono text-xs">
+                  {keys}
+                </kbd>
               </dt>
               <dd>{what}</dd>
             </div>

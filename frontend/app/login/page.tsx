@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
-import { Wordmark } from "@/components/layout/wordmark";
+import { SignInPanel } from "@/components/auth/panels";
+import { AuthLayout } from "@/components/layout/site";
 
-import { LoginForm } from "./login-form";
-
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", alternates: { canonical: "/login/" } };
 
 export default function LoginPage() {
   return (
-    <main id="main" className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
-      <Wordmark />
-      <Suspense>
-        <LoginForm />
-      </Suspense>
-    </main>
+    <AuthLayout>
+      <SignInPanel />
+    </AuthLayout>
   );
 }

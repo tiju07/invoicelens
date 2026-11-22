@@ -20,7 +20,7 @@ function Section({
 }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h3 id={id} className="text-base font-semibold">
+      <h3 id={id} className="label">
         {title}
       </h3>
       {children}

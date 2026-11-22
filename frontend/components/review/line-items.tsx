@@ -38,28 +38,30 @@ export function LineItems() {
   return (
     <div className="flex flex-col gap-3">
       {/* Wider screens: an editable grid that scrolls sideways inside its own box. */}
-      <div className="relative hidden overflow-x-auto rounded-md border md:block">
-        <table className="w-full text-sm">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Line items table"
+        className="border-line bg-surface relative hidden overflow-x-auto rounded-lg border md:block"
+      >
+        <table className="w-full text-[13px]">
           <caption className="sr-only">Line items</caption>
-          <thead className="bg-muted/60">
+          <thead className="bg-surface-2">
             <tr>
-              <th
-                scope="col"
-                className="text-muted-foreground w-10 px-2 py-2 text-left font-medium"
-              >
+              <th scope="col" className="label bg-bg-subtle w-10 px-2 py-2 text-left">
                 #
               </th>
               {COLUMNS.map((c) => (
                 <th
                   key={c.key}
                   scope="col"
-                  className={`text-muted-foreground px-1 py-2 font-medium ${c.numeric ? "text-right" : "text-left"} ${c.width}`}
+                  className={`label bg-bg-subtle px-1 py-2 ${c.numeric ? "text-right" : "text-left"} ${c.width}`}
                 >
                   {c.label}
                 </th>
               ))}
               {!readOnly && (
-                <th scope="col" className="w-12">
+                <th scope="col" className="bg-bg-subtle w-12">
                   <span className="sr-only">Remove</span>
                 </th>
               )}
@@ -67,8 +69,8 @@ export function LineItems() {
           </thead>
           <tbody>
             {fields.map((f, i) => (
-              <tr key={f.id} className="border-t align-top">
-                <td className="text-muted-foreground num px-2 pt-3">{i + 1}</td>
+              <tr key={f.id} className="border-line border-t align-top">
+                <td className="text-fg-muted tabular px-2 pt-3">{i + 1}</td>
                 {COLUMNS.map((c) => (
                   <td key={c.key} className={`px-1 py-1.5 ${c.width}`}>
                     <Field
@@ -101,9 +103,9 @@ export function LineItems() {
       {/* Phones: one card per line. */}
       <ol className="flex flex-col gap-3 md:hidden" aria-label="Line items">
         {fields.map((f, i) => (
-          <li key={f.id} className="bg-card rounded-md border p-3">
+          <li key={f.id} className="border-line bg-surface rounded-lg border p-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm font-medium">Line {i + 1}</span>
+              <span className="text-fg text-[13px] font-medium">Line {i + 1}</span>
               {!readOnly && (
                 <Button
                   type="button"
@@ -135,7 +137,7 @@ export function LineItems() {
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 self-start"
+          className="h-11 self-start lg:h-9"
           onClick={() => append({ ...EMPTY_LINE })}
         >
           <Plus aria-hidden /> Add line

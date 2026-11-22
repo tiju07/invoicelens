@@ -1,12 +1,16 @@
 "use client";
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ThemeProvider } from "next-themes";
 import { useState, type ReactNode } from "react";
 
+import dynamic from "next/dynamic";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/sonner";
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/backend";
+
+// Loaded after hydration: see lib/toast.ts.
+const Toaster = dynamic(() => import("@/components/ui/sonner").then((m) => m.Toaster), {
+  ssr: false,
+});
 
 function onAuthError(error: unknown) {
   // Session expired mid-work: sign in again and come back to the same screen.
@@ -37,13 +41,11 @@ export function Providers({ children }: { children: ReactNode }) {
       }),
   );
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider delayDuration={300}>
-          {children}
-          <Toaster richColors={false} closeButton />
-        </TooltipProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider delayDuration={300}>
+        {children}
+        <Toaster closeButton />
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }

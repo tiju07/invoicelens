@@ -2,6 +2,10 @@ import { z } from "zod";
 
 import type { DraftInvoice, GSTInvoiceIn } from "@/lib/api/types";
 
+// No JIT: zod otherwise probes `new Function`, which the Content-Security-Policy (no
+// 'unsafe-eval') blocks and browsers report as a CSP violation.
+z.config({ jitless: true });
+
 /** The review form edits every value as text; conversion to the API schema happens on save. */
 export type FormParty = { name: string; gstin: string; address: string; state_code: string };
 export type FormLine = {

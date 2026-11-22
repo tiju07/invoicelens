@@ -6,7 +6,8 @@ import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn } from "@/design-system";
+import { backend } from "@/lib/api/impl";
 
 type Page = { page_no: number; width: number; height: number; kind?: string | null };
 
@@ -22,7 +23,13 @@ function ToolButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="outline" size="icon-lg" aria-label={label} onClick={onClick}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11 lg:size-8"
+          aria-label={label}
+          onClick={onClick}
+        >
           {children}
         </Button>
       </TooltipTrigger>
@@ -31,7 +38,7 @@ function ToolButton({
   );
 }
 
-const pageSrc = (documentId: string, n: number) => `/api/documents/${documentId}/pages/${n}/image`;
+const pageSrc = (documentId: string, n: number) => backend.pageImageUrl(documentId, n);
 
 /** Zoom, pan, rotate and page through the original. Every control is a real button, so it works by keyboard. */
 export function PageViewer({
@@ -51,7 +58,7 @@ export function PageViewer({
     return (
       <div
         className={cn(
-          "bg-muted text-muted-foreground grid place-items-center rounded-lg p-6 text-sm",
+          "border-line bg-bg-subtle text-fg-muted grid place-items-center rounded-lg border p-6 text-sm",
           className,
         )}
       >
@@ -63,7 +70,10 @@ export function PageViewer({
   return (
     <section
       aria-label="Invoice pages"
-      className={cn("bg-muted/60 flex min-h-0 flex-col rounded-lg border", className)}
+      className={cn(
+        "border-line bg-bg-subtle flex min-h-0 flex-col overflow-hidden rounded-lg border",
+        className,
+      )}
     >
       <TransformWrapper
         minScale={0.5}
@@ -75,7 +85,7 @@ export function PageViewer({
         {({ zoomIn, zoomOut, resetTransform }) => (
           <>
             <div
-              className="flex flex-wrap items-center gap-1 border-b p-2"
+              className="border-line bg-surface flex flex-wrap items-center gap-1 border-b p-1.5"
               role="toolbar"
               aria-label="Page view controls"
             >
@@ -88,10 +98,13 @@ export function PageViewer({
               <ToolButton label="Fit to view" onClick={() => resetTransform()}>
                 <Maximize aria-hidden />
               </ToolButton>
-              <ToolButton label="Rotate 90°" onClick={() => setRotation((r) => (r + 90) % 360)}>
+              <ToolButton
+                label="Rotate 90 degrees"
+                onClick={() => setRotation((r) => (r + 90) % 360)}
+              >
                 <RotateCw aria-hidden />
               </ToolButton>
-              <span className="text-muted-foreground ml-auto text-sm">
+              <span className="text-fg-muted tabular ml-auto pr-2 text-xs">
                 Page {page.page_no} of {pages.length}
               </span>
             </div>
@@ -105,7 +118,7 @@ export function PageViewer({
                   width={page.width}
                   height={page.height}
                   draggable={false}
-                  className="h-auto w-full bg-white shadow-sm transition-transform"
+                  className="ring-line h-auto w-full bg-white shadow-sm ring-1 transition-transform"
                   style={{ transform: `rotate(${rotation}deg)` }}
                 />
               </TransformComponent>
@@ -114,7 +127,10 @@ export function PageViewer({
         )}
       </TransformWrapper>
       {pages.length > 1 && (
-        <ol className="relative flex gap-2 overflow-x-auto border-t p-2" aria-label="Pages">
+        <ol
+          className="border-line relative flex gap-2 overflow-x-auto border-t p-2"
+          aria-label="Pages"
+        >
           {pages.map((p) => (
             <li key={p.page_no}>
               <button
@@ -123,9 +139,9 @@ export function PageViewer({
                 aria-current={p.page_no === page.page_no ? "page" : undefined}
                 aria-label={`Show page ${p.page_no}${p.kind === "other" ? " (skipped: no invoice content)" : ""}`}
                 className={cn(
-                  "block w-14 shrink-0 overflow-hidden rounded border-2 bg-white",
+                  "block w-14 shrink-0 overflow-hidden rounded-sm border-2 bg-white",
                   p.page_no === page.page_no
-                    ? "border-primary"
+                    ? "border-accent"
                     : "border-transparent opacity-70 hover:opacity-100",
                 )}
               >

@@ -4,8 +4,7 @@ import { Wand2 } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { SeverityIcon, Tick } from "@/components/common/status";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { Input, cn } from "@/design-system";
 
 import type { FormInvoice } from "./form-model";
 import { sameValue } from "./form-model";
@@ -69,7 +68,10 @@ export function Field({
     <div className={cn("relative flex min-w-0 flex-col gap-1", className)}>
       <label
         htmlFor={id}
-        className={cn("flex items-center gap-1.5 text-sm font-medium", hideLabel && "sr-only")}
+        className={cn(
+          "text-fg flex items-center gap-1.5 text-[13px] font-medium",
+          hideLabel && "sr-only",
+        )}
       >
         {label}
         {ok && !hideLabel && <Tick className="size-3.5" title="Verified" />}
@@ -85,10 +87,10 @@ export function Field({
         aria-invalid={worst === "error" || undefined}
         aria-describedby={describedBy || undefined}
         className={cn(
-          "h-10",
+          "h-11 lg:h-9",
           mono && "font-mono tracking-wide uppercase",
-          numeric && "num text-right",
-          worst === "error" && "border-error",
+          numeric && "tabular text-right",
+          worst === "error" && "border-danger",
           worst === "warning" && "border-warning",
           lowConfidence && !worst && "border-warning/70 border-dashed",
         )}
@@ -97,7 +99,7 @@ export function Field({
       {(shapeError || fieldIssues.length > 0) && (
         <ul id={`${id}-issues`} className="flex flex-col gap-0.5 text-xs">
           {shapeError && (
-            <li className="text-error flex items-start gap-1">
+            <li className="text-danger flex items-start gap-1">
               <SeverityIcon severity="error" className="mt-px size-3.5" />
               {shapeError}
             </li>
@@ -107,7 +109,7 @@ export function Field({
               key={i.code}
               className={cn(
                 "flex items-start gap-1",
-                i.severity === "error" ? "text-error" : "text-warning",
+                i.severity === "error" ? "text-danger" : "text-warning",
               )}
             >
               <SeverityIcon severity={i.severity} className="mt-px size-3.5" />
@@ -117,9 +119,9 @@ export function Field({
         </ul>
       )}
       {(lowConfidence || edited || m?.source === "repair") && (
-        <p id={`${id}-note`} className="text-muted-foreground flex items-center gap-1 text-xs">
+        <p id={`${id}-note`} className="text-fg-muted flex items-center gap-1 text-xs">
           {edited ? (
-            <>Edited (was “{original[path] || "blank"}”)</>
+            <>Edited (was {original[path] || "blank"})</>
           ) : m?.source === "repair" ? (
             <>
               <Wand2 aria-hidden className="size-3" /> Fixed on the model&apos;s second pass

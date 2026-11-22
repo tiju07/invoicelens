@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GitCompare } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { Confidence } from "@/components/common/status";
 import { Button } from "@/components/ui/button";
@@ -22,11 +22,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
-import { api, unwrap } from "@/lib/api/client";
+import { Callout, Skeleton } from "@/design-system";
+import { backend as api } from "@/lib/api/impl";
 import { formatMs, formatUSD } from "@/lib/format";
 import { useLimits, useMe } from "@/lib/hooks/use-me";
-import { cn } from "@/lib/utils";
+import { cn } from "@/design-system";
 
 import { flatten, sameValue } from "./form-model";
 
@@ -46,22 +46,11 @@ export function CompareDrawer({ documentId }: { documentId: string }) {
   const [backend, setBackend] = useState<string>("");
   const runs = useQuery({
     queryKey: ["extractions", documentId],
-    queryFn: async () =>
-      unwrap(
-        await api.GET("/api/documents/{document_id}/extractions", {
-          params: { path: { document_id: documentId } },
-        }),
-      ),
+    queryFn: () => api.extractions(documentId),
     enabled: open,
   });
   const rerun = useMutation({
-    mutationFn: async (name: string) =>
-      unwrap(
-        await api.POST("/api/documents/{document_id}/extract", {
-          params: { path: { document_id: documentId } },
-          body: { backend: name },
-        }),
-      ),
+    mutationFn: (name: string) => api.extract(documentId, { backend: name }),
     onSuccess: () => {
       toast.success("Queued. The comparison updates when it finishes.");
       void queryClient.invalidateQueries({ queryKey: ["document", documentId] });
@@ -82,19 +71,24 @@ export function CompareDrawer({ documentId }: { documentId: string }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" className="min-h-11">
-          <GitCompare aria-hidden /> Compare backends
+        <Button
+          variant="outline"
+          className="h-11 shrink-0 lg:h-8"
+          size="sm"
+          aria-label="Compare backends"
+        >
+          <GitCompare aria-hidden /> <span className="hidden md:inline">Compare backends</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-3xl">
-        <SheetHeader className="border-b p-4">
+        <SheetHeader className="border-line border-b p-4">
           <SheetTitle>Compare backends</SheetTitle>
           <SheetDescription>
             Every extraction of this document. Rows where the backends disagree are highlighted.
           </SheetDescription>
         </SheetHeader>
-        {me.data?.role === "owner" && (
-          <div className="flex flex-wrap items-end gap-2 border-b p-4">
+        {me.data?.role === "owner" && api.mode === "live" && (
+          <div className="border-line flex flex-wrap items-end gap-2 border-b p-4">
             <Select value={backend} onValueChange={setBackend}>
               <SelectTrigger className="h-11 w-56" aria-label="Backend to run">
                 <SelectValue placeholder="Run another backend" />
@@ -122,8 +116,14 @@ export function CompareDrawer({ documentId }: { documentId: string }) {
             <Skeleton className="h-64 w-full" />
           ) : runs.isError ? (
             <p role="alert">{runs.error.message}</p>
+          ) : cols.length < 2 && api.mode === "static" ? (
+            <Callout tone="info" title="One backend in this demo">
+              The live app can run the same invoice through Claude, Azure OpenAI, OCR plus an LLM,
+              or the fine-tuned model, and compare them field by field here. The static demo has
+              only the offline backend, so there is nothing to compare.
+            </Callout>
           ) : cols.length < 2 ? (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-fg-muted text-sm">
               Only one backend has read this document so far.
               {me.data?.role === "owner"
                 ? " Run another one above to compare."
@@ -136,18 +136,18 @@ export function CompareDrawer({ documentId }: { documentId: string }) {
                   ? "All backends agree on every field."
                   : `${diffCount} field${diffCount === 1 ? "" : "s"} differ.`}
               </p>
-              <div className="relative overflow-x-auto rounded-md border">
+              <div className="border-line relative overflow-x-auto rounded-lg border">
                 <table className="w-full text-xs">
                   <caption className="sr-only">Field values by backend</caption>
-                  <thead className="bg-muted/60">
+                  <thead className="bg-bg-subtle">
                     <tr>
-                      <th scope="col" className="px-2 py-2 text-left font-medium">
+                      <th scope="col" className="label px-2 py-2 text-left">
                         Field
                       </th>
                       {cols.map((c) => (
-                        <th key={c.id} scope="col" className="px-2 py-2 text-left font-medium">
+                        <th key={c.id} scope="col" className="label px-2 py-2 text-left">
                           <span className="block">{LABEL[c.backend] ?? c.backend}</span>
-                          <span className="text-muted-foreground block font-normal">
+                          <span className="text-fg-muted block font-normal">
                             <Confidence value={c.confidence} /> · {formatUSD(c.cost_usd)} ·{" "}
                             {formatMs(c.latency_ms)}
                           </span>
@@ -159,7 +159,10 @@ export function CompareDrawer({ documentId }: { documentId: string }) {
                     {paths.map((p) => {
                       const diff = differs(p);
                       return (
-                        <tr key={p} className={cn("border-t", diff && "bg-warning-surface")}>
+                        <tr
+                          key={p}
+                          className={cn("border-line border-t", diff && "bg-warning-soft")}
+                        >
                           <th
                             scope="row"
                             className="px-2 py-1.5 text-left font-mono font-normal whitespace-nowrap"
@@ -169,7 +172,7 @@ export function CompareDrawer({ documentId }: { documentId: string }) {
                           </th>
                           {flat.map((f, i) => (
                             <td key={cols[i]?.id} className="px-2 py-1.5 break-all">
-                              {f[p] || <span className="text-muted-foreground">–</span>}
+                              {f[p] || <span className="text-fg-muted">–</span>}
                             </td>
                           ))}
                         </tr>

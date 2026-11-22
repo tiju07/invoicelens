@@ -1,0 +1,28 @@
+{
+ "rapidocr": {
+  "docs": 50,
+  "key_value_recall": 0.9918,
+  "seconds_per_page": 2.18,
+  "by_profile": {
+   "clean": 1.0,
+   "low_light": 1.0,
+   "phone": 0.982,
+   "photocopy": 0.991,
+   "scan": 0.986,
+   "stained": 1.0
+  }
+ },
+ "tesseract": {
+  "docs": 50,
+  "key_value_recall": 0.8328,
+  "seconds_per_page": 0.79,
+  "by_profile": {
+   "clean": 0.89,
+   "low_light": 0.704,
+   "phone": 0.723,
+   "photocopy": 0.754,
+   "scan": 0.902,
+   "stained": 0.927
+  }
+ }
+}

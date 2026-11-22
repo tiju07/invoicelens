@@ -1,16 +1,15 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { FileUp } from "lucide-react";
+import { FileUp, Lock } from "lucide-react";
 import { useState } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
 
-import { Progress } from "@/components/ui/progress";
+import { Progress, cn } from "@/design-system";
+import { backend } from "@/lib/api/impl";
 import { useLimits } from "@/lib/hooks/use-me";
-import { cn } from "@/lib/utils";
 
 import { StageList } from "./stage-list";
-import { uploadFile } from "./upload-file";
 
 type Item = {
   key: string;
@@ -31,8 +30,8 @@ const ACCEPT = {
 function rejectionMessage(r: FileRejection, maxMb: number): string {
   const code = r.errors[0]?.code;
   if (code === "file-too-large") return `${r.file.name} is larger than ${maxMb} MB.`;
-  if (code === "file-invalid-type") return `${r.file.name} isn't a PDF, JPEG or PNG.`;
-  return `${r.file.name}: ${r.errors[0]?.message ?? "can't be uploaded."}`;
+  if (code === "file-invalid-type") return `${r.file.name} is not a PDF, JPEG or PNG.`;
+  return `${r.file.name}: ${r.errors[0]?.message ?? "cannot be uploaded."}`;
 }
 
 function formatSize(bytes: number) {
@@ -41,7 +40,35 @@ function formatSize(bytes: number) {
     : `${Math.ceil(bytes / 1024)} KB`;
 }
 
+/** The static demo has no model to read an arbitrary file, so uploading is turned off there. */
+function UploadsOff() {
+  return (
+    <div className="border-line-strong bg-bg-subtle grid min-h-40 place-items-center gap-3 rounded-lg border border-dashed p-6 text-center">
+      <span className="border-line bg-surface-2 text-fg-muted grid size-10 place-items-center rounded-lg border">
+        <Lock aria-hidden className="size-5" />
+      </span>
+      <div className="grid max-w-md gap-1">
+        <p className="text-fg font-medium">Uploads are turned off in this demo</p>
+        <p className="text-fg-muted text-sm text-pretty">
+          There is no model behind the static demo to read a new file. Run one of the samples below
+          instead: each one replays the real pipeline&apos;s recorded run.
+        </p>
+      </div>
+      <a
+        href="#samples"
+        className="text-accent-ink text-sm font-medium underline-offset-4 hover:underline"
+      >
+        Go to the samples
+      </a>
+    </div>
+  );
+}
+
 export function Dropzone() {
+  return backend.mode === "static" ? <UploadsOff /> : <LiveDropzone />;
+}
+
+function LiveDropzone() {
   const limits = useLimits();
   const maxMb = limits.data?.max_upload_mb ?? 10;
   const queryClient = useQueryClient();
@@ -56,7 +83,8 @@ export function Dropzone() {
     for (const file of accepted) {
       const key = `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`;
       setItems((all) => [{ key, name: file.name, size: file.size, progress: 0 }, ...all]);
-      uploadFile(file, (p) => update(key, { progress: p }))
+      backend
+        .upload(file, (p) => update(key, { progress: p }))
         .then((res) => {
           update(key, { progress: 1, documentId: res.document.id, duplicate: res.duplicate });
           void queryClient.invalidateQueries({ queryKey: ["documents"] });
@@ -78,24 +106,26 @@ export function Dropzone() {
         {...getRootProps({
           "aria-describedby": "dropzone-help",
           className: cn(
-            "bg-card flex min-h-48 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-6 text-center transition-colors",
-            "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
-            isDragActive ? "border-primary bg-accent" : "hover:border-primary/60",
+            "flex min-h-48 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-line-strong bg-bg-subtle p-6 text-center transition-colors",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            isDragActive ? "border-accent bg-accent-soft" : "hover:border-fg-faint",
           ),
         })}
       >
         <input {...getInputProps({ "aria-label": "Choose invoice files" })} />
-        <FileUp aria-hidden className="text-primary size-8" />
-        <p className="font-medium">
+        <span className="border-line bg-surface text-fg-2 grid size-10 place-items-center rounded-lg border">
+          <FileUp aria-hidden className="size-5" />
+        </span>
+        <p className="text-fg font-medium">
           {isDragActive ? "Drop to upload" : "Drop invoices here, or choose files"}
         </p>
-        <p id="dropzone-help" className="text-muted-foreground text-sm">
+        <p id="dropzone-help" className="text-fg-muted text-sm">
           PDF, JPEG or PNG, up to {maxMb} MB and {limits.data?.max_pages ?? 5} pages each. Phone
           photos work too.
         </p>
       </div>
       {rejections.length > 0 && (
-        <ul role="alert" className="text-error flex flex-col gap-1 text-sm">
+        <ul role="alert" className="text-danger flex flex-col gap-1 text-sm">
           {rejections.map((r) => (
             <li key={r}>{r}</li>
           ))}
@@ -104,21 +134,21 @@ export function Dropzone() {
       {items.length > 0 && (
         <ul aria-label="Uploads" className="flex flex-col gap-3">
           {items.map((it) => (
-            <li key={it.key} className="bg-card rounded-lg border p-4">
+            <li key={it.key} className="border-line bg-surface rounded-lg border p-4">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 truncate font-medium">{it.name}</span>
-                <span className="text-muted-foreground num shrink-0 text-xs">
+                <span className="text-fg-muted tabular shrink-0 text-xs">
                   {formatSize(it.size)}
                 </span>
               </div>
               {it.error ? (
-                <p role="alert" className="text-error mt-2 text-sm">
+                <p role="alert" className="text-danger mt-2 text-sm">
                   {it.error}
                 </p>
               ) : it.documentId ? (
                 <div className="mt-3">
                   {it.duplicate && (
-                    <p className="text-muted-foreground mb-2 text-sm">
+                    <p className="text-fg-muted mb-2 text-sm">
                       Already uploaded; showing the earlier result.
                     </p>
                   )}
@@ -128,7 +158,7 @@ export function Dropzone() {
                 <Progress
                   value={it.progress * 100}
                   className="mt-3"
-                  aria-label={`Uploading ${it.name}`}
+                  label={`Uploading ${it.name}`}
                 />
               )}
             </li>

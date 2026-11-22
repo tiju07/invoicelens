@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ListChecks } from "lucide-react";
+import { ArrowRight, ListChecks } from "lucide-react";
 import Link from "next/link";
 
-import { Confidence, StatusBadge } from "@/components/common/status";
+import { Confidence, StatusBadge, SyntheticBadge } from "@/components/common/status";
+import { ErrorState } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { api, unwrap } from "@/lib/api/client";
+import { EmptyState, Skeleton } from "@/design-system";
+import { backend } from "@/lib/api/impl";
 import { formatDate, formatINR } from "@/lib/format";
 
 const COUNTS = [
@@ -20,72 +21,75 @@ const COUNTS = [
 export function QueueView() {
   const q = useQuery({
     queryKey: ["queue"],
-    queryFn: async () => unwrap(await api.GET("/api/review/queue")),
-    refetchInterval: 10_000,
+    queryFn: () => backend.queue(),
+    refetchInterval: backend.mode === "live" ? 10_000 : false,
   });
   if (q.isPending)
-    return <Skeleton role="status" className="h-72 w-full" aria-label="Loading the queue" />;
-  if (q.isError)
     return (
-      <div role="alert" className="flex items-center gap-3">
-        {q.error.message}
-        <Button variant="outline" onClick={() => void q.refetch()}>
-          Try again
-        </Button>
+      <div role="status" aria-busy="true" aria-label="Loading the queue" className="grid gap-4">
+        <Skeleton className="h-[92px] w-full" />
+        <Skeleton className="h-64 w-full" />
       </div>
     );
+  if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;
   const { counts, items } = q.data;
   return (
-    <div className="flex flex-col gap-6">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid gap-6">
+      <dl className="hairline grid-cols-2 sm:grid-cols-4">
         {COUNTS.map((c) => (
-          <div key={c.key} className="bg-card rounded-lg border p-4">
-            <dt className="text-muted-foreground text-sm">{c.label}</dt>
-            <dd className="num mt-1 text-2xl font-semibold">
+          <div key={c.key} className="grid gap-1.5 px-5 py-4">
+            <dt className="label">{c.label}</dt>
+            <dd className="text-fg tabular text-[28px] leading-none font-medium tracking-tight">
               {counts[c.key] + (c.key === "processing" ? counts.queued : 0)}
             </dd>
           </div>
         ))}
       </dl>
       {items.length === 0 ? (
-        <div className="bg-card flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
-          <ListChecks aria-hidden className="text-muted-foreground size-8" />
-          <p className="font-medium">Nothing to review.</p>
-          <p className="text-muted-foreground max-w-prose text-sm">
-            Invoices that pass every check with high confidence are approved automatically. The rest
-            land here.
-          </p>
-          <Button asChild variant="outline">
-            <Link href="/app/upload">Upload more invoices</Link>
-          </Button>
-        </div>
+        <EmptyState
+          icon={<ListChecks className="size-5" aria-hidden />}
+          title="Nothing to review"
+          description="Invoices that pass every check with high confidence are approved on their own. The rest land here."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/app/upload">Process more invoices</Link>
+            </Button>
+          }
+        />
       ) : (
-        <>
+        <section aria-labelledby="queue-list" className="grid gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-muted-foreground text-sm">
+            <h2 id="queue-list" className="text-fg-muted text-sm font-normal">
               Least confident first: these are the likeliest to hold a real error.
-            </p>
-            <Button asChild className="min-h-11">
-              <Link href={`/app/review/${items[0]?.id}`}>Start reviewing</Link>
+            </h2>
+            <Button asChild className="h-11 sm:h-9">
+              <Link href={`/app/review/${items[0]?.id}`}>
+                Start reviewing <ArrowRight aria-hidden />
+              </Link>
             </Button>
           </div>
-          <ol className="flex flex-col gap-2">
+          <ol className="divide-line border-line bg-surface divide-y overflow-hidden rounded-lg border">
             {items.map((d) => (
               <li key={d.id}>
                 <Link
                   href={`/app/review/${d.id}`}
-                  className="bg-card hover:border-foreground/30 grid gap-x-4 gap-y-1 rounded-lg border p-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-center"
+                  className="hover:bg-surface-2 grid gap-x-6 gap-y-1.5 px-4 py-3 transition-colors duration-100 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate font-medium">
-                      {d.supplier_name ?? d.filename}
+                    <span className="flex items-center gap-2">
+                      <span className="text-fg truncate font-medium">
+                        {d.supplier_name ?? d.filename}
+                      </span>
+                      {d.source === "demo_sample" && <SyntheticBadge />}
                     </span>
-                    <span className="text-muted-foreground block truncate text-xs">
+                    <span className="text-fg-muted block truncate font-mono text-xs">
                       {d.invoice_number ?? "No invoice number"} · {formatDate(d.invoice_date)}
                     </span>
                   </span>
-                  <span className="num text-sm">{formatINR(d.grand_total)}</span>
-                  <span className="text-sm">
+                  <span className="text-fg tabular text-sm sm:text-right">
+                    {formatINR(d.grand_total)}
+                  </span>
+                  <span className="text-fg-2 text-[13px]">
                     {d.error_count
                       ? `${d.error_count} problem${d.error_count === 1 ? "" : "s"}`
                       : "Low confidence"}{" "}
@@ -96,7 +100,7 @@ export function QueueView() {
               </li>
             ))}
           </ol>
-        </>
+        </section>
       )}
     </div>
   );

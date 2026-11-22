@@ -7,9 +7,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch, type FieldErrors } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
-import { Confidence, StatusBadge } from "@/components/common/status";
+import { BACKEND_LABEL, Confidence, StatusBadge, SyntheticBadge } from "@/components/common/status";
+import { ErrorState } from "@/components/common/states";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,10 +23,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge, Skeleton } from "@/design-system";
 import { StageList } from "@/components/upload/stage-list";
-import { api, unwrap } from "@/lib/api/client";
+import { backend } from "@/lib/api/impl";
 import type { DocumentDetail } from "@/lib/api/types";
 import { formatMs, formatUSD } from "@/lib/format";
 import { useMe } from "@/lib/hooks/use-me";
@@ -35,17 +36,9 @@ import { ChecksPanel } from "./checks-panel";
 import { CompareDrawer } from "./compare-drawer";
 import { flatten, formSchema, toApi, toForm, type FormInvoice } from "./form-model";
 import { InvoiceForm } from "./invoice-form";
-import { PageViewer } from "./page-viewer";
+import { PageViewer } from "./page-viewer-lazy";
 import { ReviewContext, type ReviewState } from "./review-context";
 import { ShortcutsDialog } from "./shortcuts-dialog";
-
-const BACKEND_LABEL: Record<string, string> = {
-  anthropic_vlm: "Claude",
-  azure_openai_vlm: "Azure OpenAI",
-  ocr_llm: "OCR + LLM",
-  vllm_vlm: "Fine-tuned VLM",
-  fake: "Offline demo",
-};
 
 function useBreakpoint() {
   const [bp, setBp] = useState<"phone" | "tablet" | "desktop">("desktop");
@@ -79,43 +72,60 @@ function collectShapeErrors(errors: FieldErrors<FormInvoice>): string[] {
 
 function Header({ doc, onShortcuts }: { doc: DocumentDetail; onShortcuts: () => void }) {
   const e = doc.extraction;
+  const meta = e && (
+    <>
+      <span>
+        Read by {BACKEND_LABEL[e.backend] ?? e.backend} ({e.model_version})
+      </span>
+      <span>
+        Confidence <Confidence value={e.confidence} />
+      </span>
+      {e.cost_usd !== null && <span className="tabular">{formatUSD(e.cost_usd)}</span>}
+      {e.latency_ms !== null && <span className="tabular">{formatMs(e.latency_ms)}</span>}
+      {e.repaired && <Badge>Repaired on second pass</Badge>}
+    </>
+  );
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-3">
-      <Button asChild variant="ghost" size="icon-lg" aria-label="Back to the review queue">
-        <Link href="/app/queue">
-          <ArrowLeft aria-hidden />
-        </Link>
-      </Button>
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate text-lg font-semibold tracking-tight">{doc.filename}</h1>
-        <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-xs">
-          {e && (
-            <>
-              <span>
-                Read by {BACKEND_LABEL[e.backend] ?? e.backend} ({e.model_version})
-              </span>
-              <span>
-                Confidence <Confidence value={e.confidence} />
-              </span>
-              <span className="num">{formatUSD(e.cost_usd)}</span>
-              <span className="num">{formatMs(e.latency_ms)}</span>
-              {e.repaired && <span>Repaired on second pass</span>}
-            </>
-          )}
-        </p>
-      </div>
-      <StatusBadge status={doc.status} />
-      <div className="flex gap-2">
+    <div className="border-line grid gap-1.5 border-b px-2 py-2 sm:px-4 sm:py-2.5">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <Button
+          asChild
+          variant="ghost"
+          size="icon-lg"
+          className="size-11 shrink-0 lg:size-8"
+          aria-label="Back to the review queue"
+        >
+          <Link href="/app/queue">
+            <ArrowLeft aria-hidden />
+          </Link>
+        </Button>
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="text-fg truncate text-base font-medium tracking-[-0.015em]">
+              {doc.supplier_name ?? doc.filename}
+            </h1>
+            {doc.source === "demo_sample" && <SyntheticBadge className="shrink-0" />}
+          </div>
+          <p className="text-fg-muted hidden flex-wrap items-center gap-x-3 text-xs sm:flex">
+            <span className="font-mono">{doc.filename}</span>
+            {meta}
+          </p>
+        </div>
+        <StatusBadge status={doc.status} className="shrink-0" />
         <CompareDrawer documentId={doc.id} />
         <Button
           variant="ghost"
           size="icon-lg"
+          className="hidden size-8 lg:inline-flex"
           aria-label="Keyboard shortcuts"
           onClick={onShortcuts}
         >
           <Keyboard aria-hidden />
         </Button>
       </div>
+      <p className="text-fg-muted flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs sm:hidden">
+        {meta}
+      </p>
     </div>
   );
 }
@@ -179,7 +189,7 @@ function ReviewForm({ doc }: { doc: DocumentDetail }) {
 
   const queue = useQuery({
     queryKey: ["queue"],
-    queryFn: async () => unwrap(await api.GET("/api/review/queue")),
+    queryFn: () => backend.queue(),
   });
   const ids = queue.data?.items.map((i) => i.id) ?? [];
   const pos = ids.indexOf(doc.id);
@@ -187,17 +197,13 @@ function ReviewForm({ doc }: { doc: DocumentDetail }) {
   const prevId = pos > 0 ? ids[pos - 1] : undefined;
 
   const submit = useMutation({
-    mutationFn: async ({ form, approve }: { form: FormInvoice; approve: boolean }) =>
-      unwrap(
-        await api.POST("/api/reviews", {
-          body: {
-            extraction_id: extraction?.id ?? "",
-            corrected: toApi(form),
-            approve,
-            duration_s: (Date.now() - startedAt.current) / 1000,
-          },
-        }),
-      ),
+    mutationFn: ({ form, approve }: { form: FormInvoice; approve: boolean }) =>
+      backend.submitReview({
+        extraction_id: extraction?.id ?? "",
+        corrected: toApi(form),
+        approve,
+        duration_s: (Date.now() - startedAt.current) / 1000,
+      }),
     // Optimistic: flip the status right away, roll back if the server says no.
     onMutate: async ({ approve }) => {
       await queryClient.cancelQueries({ queryKey: ["document", doc.id] });
@@ -212,10 +218,13 @@ function ReviewForm({ doc }: { doc: DocumentDetail }) {
     },
     onSuccess: (review, { form, approve }) => {
       reset(form);
+      const n = review.fields_changed.length;
+      const changed = n ? `${n} field${n === 1 ? "" : "s"} corrected.` : "No fields changed.";
       toast.success(approve ? "Approved" : "Saved", {
-        description: review.fields_changed.length
-          ? `${review.fields_changed.length} field${review.fields_changed.length === 1 ? "" : "s"} corrected.`
-          : undefined,
+        description:
+          backend.mode === "static"
+            ? `${changed} Simulated: kept in this tab until you reload.`
+            : changed,
       });
       void queryClient.invalidateQueries({ queryKey: ["document", doc.id] });
       void queryClient.invalidateQueries({ queryKey: ["queue"] });
@@ -286,31 +295,38 @@ function ReviewForm({ doc }: { doc: DocumentDetail }) {
   const actions = !readOnly && (
     <div className="flex flex-wrap items-center gap-2">
       <Button
-        className="min-h-11 flex-1 sm:flex-none"
+        className="h-11 flex-1 sm:flex-none lg:h-9"
         onClick={() => save(true)}
         disabled={submit.isPending}
       >
         <Check aria-hidden /> Approve
       </Button>
       <Button
+        aria-label="Save"
         variant="outline"
-        className="min-h-11"
+        className="h-11 lg:h-9"
         onClick={() => save(false)}
         disabled={submit.isPending || !formState.isDirty}
       >
-        <Save aria-hidden /> Save
+        <Save aria-hidden /> <span className="hidden min-[400px]:inline">Save</span>
       </Button>
       <Button
         variant="ghost"
-        className="min-h-11"
+        className="h-11 lg:h-9"
         onClick={() => go(prevId)}
         disabled={!prevId}
         aria-label="Previous document"
       >
         <ChevronLeft aria-hidden />
       </Button>
-      <Button variant="ghost" className="min-h-11" onClick={() => go(nextId)} disabled={!nextId}>
-        Next <ChevronRight aria-hidden />
+      <Button
+        variant="ghost"
+        className="h-11 lg:h-9"
+        onClick={() => go(nextId)}
+        disabled={!nextId}
+        aria-label="Next document"
+      >
+        <span className="hidden sm:inline">Next</span> <ChevronRight aria-hidden />
       </Button>
     </div>
   );
@@ -341,20 +357,22 @@ function ReviewForm({ doc }: { doc: DocumentDetail }) {
               <ResizablePanel defaultSize="54" minSize="35" className="min-w-0">
                 <div className="flex h-full min-h-0 flex-col">
                   <div className="min-h-0 flex-1 overflow-y-auto p-4">
-                    <div className="bg-card mb-6 rounded-lg border p-4">{checks}</div>
+                    <div className="border-line bg-surface mb-6 rounded-lg border p-4">
+                      {checks}
+                    </div>
                     {form}
                   </div>
-                  <div className="bg-card border-t p-3">{actions}</div>
+                  <div className="border-line bg-bg-subtle border-t p-3">{actions}</div>
                 </div>
               </ResizablePanel>
             </ResizablePanelGroup>
           ) : bp === "tablet" ? (
             <div className="flex flex-col gap-4 p-4">
-              <div className="bg-card sticky top-0 z-20 flex items-center justify-between rounded-lg border p-2">
-                <span className="text-sm font-medium">Original invoice</span>
+              <div className="border-line bg-surface sticky top-12 z-20 flex items-center justify-between rounded-lg border p-2">
+                <span className="text-fg text-sm font-medium">Original invoice</span>
                 <Button
                   variant="outline"
-                  className="min-h-11"
+                  className="h-11 lg:h-9"
                   aria-expanded={viewerOpen}
                   onClick={() => setViewerOpen((o) => !o)}
                 >
@@ -362,13 +380,15 @@ function ReviewForm({ doc }: { doc: DocumentDetail }) {
                 </Button>
               </div>
               {viewerOpen && <div className="h-[55vh]">{viewer}</div>}
-              <div className="bg-card rounded-lg border p-4">{checks}</div>
+              <div className="border-line bg-surface rounded-lg border p-4">{checks}</div>
               {form}
-              <div className="bg-card sticky bottom-0 z-20 border-t p-3">{actions}</div>
+              <div className="border-line bg-bg-subtle sticky bottom-0 z-20 border-t p-3">
+                {actions}
+              </div>
             </div>
           ) : (
             <Tabs defaultValue="fields" className="flex flex-1 flex-col gap-0">
-              <TabsList className="m-3 grid grid-cols-3">
+              <TabsList className="mx-3 mb-3">
                 <TabsTrigger value="invoice" className="min-h-10">
                   Invoice
                 </TabsTrigger>
@@ -391,7 +411,7 @@ function ReviewForm({ doc }: { doc: DocumentDetail }) {
               <TabsContent value="checks" className="px-3 pb-28">
                 {checks}
               </TabsContent>
-              <div className="bg-card fixed inset-x-0 bottom-0 z-30 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <div className="border-line bg-bg-subtle fixed inset-x-0 bottom-0 z-30 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 {actions}
               </div>
             </Tabs>
@@ -427,12 +447,7 @@ function ReviewForm({ doc }: { doc: DocumentDetail }) {
 export function ReviewScreen({ documentId }: { documentId: string }) {
   const doc = useQuery({
     queryKey: ["document", documentId],
-    queryFn: async () =>
-      unwrap(
-        await api.GET("/api/documents/{document_id}", {
-          params: { path: { document_id: documentId } },
-        }),
-      ),
+    queryFn: () => backend.document(documentId),
     refetchInterval: (q) =>
       q.state.data && ["queued", "processing"].includes(q.state.data.status) ? 3000 : false,
   });
@@ -456,25 +471,36 @@ export function ReviewScreen({ documentId }: { documentId: string }) {
   }
   if (doc.isError) {
     return (
-      <div role="alert" className="flex flex-col items-start gap-3 p-6">
-        <p>{doc.error.message}</p>
-        <Button variant="outline" onClick={() => void doc.refetch()}>
-          Try again
-        </Button>
+      <div className="p-4 sm:p-6">
+        <ErrorState message={doc.error.message} onRetry={() => void doc.refetch()}>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/app/documents">All documents</Link>
+          </Button>
+        </ErrorState>
       </div>
     );
   }
   const d = doc.data;
   if (!d.extraction) {
     return (
-      <div className="mx-auto flex max-w-lg flex-col gap-4 p-6">
-        <h1 className="text-lg font-semibold">{d.filename}</h1>
+      <div className="mx-auto grid max-w-lg gap-4 p-4 sm:p-6">
+        <div>
+          <span className="label">Document</span>
+          <h1 className="text-fg mt-1 font-mono text-base font-medium">{d.filename}</h1>
+        </div>
         {d.status === "failed" ? (
-          <p role="alert">
-            This document couldn&apos;t be processed. Upload it again, or try a clearer scan.
-          </p>
+          <>
+            <StageList documentId={d.id} />
+            <ErrorState message="This document could not be processed. Upload it again, or try a clearer scan.">
+              <Button asChild variant="outline" size="sm">
+                <Link href="/app/upload">Go to upload</Link>
+              </Button>
+            </ErrorState>
+          </>
         ) : (
-          <StageList documentId={d.id} />
+          <div className="border-line bg-surface rounded-lg border p-4">
+            <StageList documentId={d.id} />
+          </div>
         )}
       </div>
     );

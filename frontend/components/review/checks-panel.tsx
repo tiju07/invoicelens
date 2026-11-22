@@ -5,7 +5,7 @@ import { QrCode, ShieldCheck } from "lucide-react";
 import { SeverityIcon, Tick } from "@/components/common/status";
 import type { Check } from "@/lib/api/types";
 import type { MirrorCheck } from "@/lib/validation-mirror";
-import { cn } from "@/lib/utils";
+import { cn } from "@/design-system";
 
 import { focusField } from "./review-context";
 
@@ -55,7 +55,7 @@ export function QrStatus({ serverChecks, qrFound }: { serverChecks: Check[]; qrF
   const mismatches = qr.filter((c) => !c.ok && c.severity === "error");
   if (!qrFound) {
     return (
-      <p className="text-muted-foreground flex items-center gap-2 text-sm">
+      <p className="text-fg-muted flex items-center gap-2 text-sm">
         <QrCode aria-hidden className="size-4" /> No signed e-invoice QR on this document
       </p>
     );
@@ -66,7 +66,7 @@ export function QrStatus({ serverChecks, qrFound }: { serverChecks: Check[]; qrF
       fields
     </p>
   ) : (
-    <p className="text-error flex items-center gap-2 text-sm font-medium">
+    <p className="text-danger flex items-center gap-2 text-sm font-medium">
       <SeverityIcon severity="error" /> The signed QR disagrees on {mismatches.length} field
       {mismatches.length === 1 ? "" : "s"}
     </p>
@@ -98,22 +98,22 @@ export function ChecksPanel({ live, serverChecks, qrFound, shapeErrors, classNam
   return (
     <section aria-labelledby="checks-title" className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="checks-title" className="font-semibold">
+        <h2 id="checks-title" className="text-fg text-sm font-medium">
           Checks
         </h2>
-        <p aria-live="polite" className="text-sm">
+        <p aria-live="polite" className="text-[13px]">
           {errors.length === 0 ? (
             <span className="text-success inline-flex items-center gap-1.5 font-medium">
               <Tick className="size-4" title="" /> No problems
               {warnings.length ? `, ${warnings.length} to note` : ""}
             </span>
           ) : (
-            <span className="text-error font-medium">
+            <span className="text-danger font-medium">
               {errors.length} problem{errors.length === 1 ? "" : "s"}
               {warnings.length ? `, ${warnings.length} to note` : ""}
             </span>
           )}
-          <span className="text-muted-foreground"> · {passed} passed on extraction</span>
+          <span className="text-fg-muted"> · {passed} passed on extraction</span>
         </p>
       </div>
       <QrStatus serverChecks={serverChecks} qrFound={qrFound} />
@@ -126,17 +126,17 @@ export function ChecksPanel({ live, serverChecks, qrFound, shapeErrors, classNam
                 disabled={!c.field}
                 onClick={() => c.field && focusField(c.field)}
                 className={cn(
-                  "flex w-full items-start gap-2 rounded-md border p-2.5 text-left text-sm",
+                  "flex w-full items-start gap-2 rounded-md border p-2.5 text-left text-[13px] transition-colors",
                   c.severity === "error"
-                    ? "bg-error-surface border-error/30"
-                    : "bg-warning-surface border-warning/30",
-                  c.field && "hover:border-foreground/30 cursor-pointer",
+                    ? "bg-danger-soft border-danger/30"
+                    : "bg-warning-soft border-warning/30",
+                  c.field && "hover:border-line-strong cursor-pointer",
                 )}
               >
                 <SeverityIcon severity={c.severity} className="mt-0.5" />
                 <span className="min-w-0">
-                  <span className="block font-medium">{label(c.field)}</span>
-                  <span className="block">{c.message}</span>
+                  <span className="text-fg block font-medium">{label(c.field)}</span>
+                  <span className="text-fg-2 block">{c.message}</span>
                 </span>
               </button>
             </li>

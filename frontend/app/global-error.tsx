@@ -8,18 +8,21 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="en-IN">
+    <html lang="en">
       <body
         style={{
           fontFamily: "system-ui, sans-serif",
+          fontWeight: 400,
           margin: 0,
           padding: "2rem",
-          background: "#f3f4f6",
-          color: "#16191f",
+          background: "#ffffff",
+          color: "#0d0d0f",
         }}
       >
         <main role="alert" style={{ maxWidth: 420, margin: "10vh auto" }}>
-          <h1 style={{ fontSize: "1.5rem" }}>The app failed to start</h1>
+          <h1 style={{ fontSize: "1.5rem", fontWeight: 500, letterSpacing: "-0.02em" }}>
+            The app failed to start
+          </h1>
           <p>
             Reload the page. If it keeps happening, the service may be restarting; try again in a
             minute.
@@ -30,10 +33,10 @@ export default function GlobalError({
             style={{
               minHeight: 44,
               padding: "0 1rem",
-              background: "#3340a0",
+              background: "#0f766e",
               color: "#fff",
               border: 0,
-              borderRadius: 8,
+              borderRadius: 6,
               fontSize: "1rem",
             }}
           >

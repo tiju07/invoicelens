@@ -1,7 +1,6 @@
 "use client";
 
 import { LogOut, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -13,13 +12,26 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { useTheme } from "@/design-system";
 
 import type { NavItem } from "./nav";
 
-export function CommandMenu({ items, onSignOut }: { items: NavItem[]; onSignOut: () => void }) {
+export function CommandMenu({
+  items,
+  onSignOut,
+}: {
+  items: NavItem[];
+  onSignOut: (() => void) | null;
+}) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
+  const [, setTheme] = useTheme();
+  // Read the live theme when the menu opens: the toggle in the top bar may have changed it.
+  const resolvedTheme =
+    open && typeof document !== "undefined"
+      ? (document.documentElement.dataset.theme ??
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"))
+      : "light";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -62,10 +74,12 @@ export function CommandMenu({ items, onSignOut }: { items: NavItem[]; onSignOut:
             {resolvedTheme === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}
             Switch to {resolvedTheme === "dark" ? "light" : "dark"} theme
           </CommandItem>
-          <CommandItem onSelect={() => run(onSignOut)}>
-            <LogOut aria-hidden />
-            Sign out
-          </CommandItem>
+          {onSignOut && (
+            <CommandItem onSelect={() => run(onSignOut)}>
+              <LogOut aria-hidden />
+              Sign out
+            </CommandItem>
+          )}
         </CommandGroup>
       </CommandList>
     </CommandDialog>
