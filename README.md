@@ -16,6 +16,61 @@ measured.
 > training runs have not run yet, so no accuracy or cost numbers are published. Every number this
 > repo reports will come from a recorded run.
 
+## Live demo (simulated data)
+
+The public site is a **static build** of this frontend: the landing page with an animated
+walkthrough, and a read-only Explore workspace under `/app`. It has no backend, makes no network
+requests besides its own static files, and costs nothing to host. Every invoice in it is
+synthetic and marked with a Synthetic badge.
+
+- **Where the data comes from.** `backend/scripts/export_static_fixtures.py` runs the real
+  pipeline (`run_pipeline`: render, extract, QR, validate, repair once, score, route) offline over
+  the 12 bundled samples with the free deterministic backend, and writes
+  `frontend/fixtures/pipeline-runs.json` plus the rendered pages. The demo replays those recorded
+  runs, so it shows what the product really does with those samples, including the photocopy it
+  does not recognise.
+- **What is simulated.** Timings between pipeline stages, timestamps, and every change you make:
+  saved reviews, approvals and dataset exports live in memory and reset on reload. Uploading your
+  own file is turned off (there is no model behind the static site); the samples run instead.
+- **What is closed.** `/login` and `/signup` show a closed sign-in card. There is no session or
+  login code in the static bundle.
+- **Numbers.** The only measured result on the site is the OCR engine pilot on `/benchmarks`
+  (50 synthetic invoices, one run on a laptop CPU, from `evals/results/ocr_pilot.json`). No
+  accuracy, cost or latency figures are shown, because those runs have not happened.
+
+How the static build works:
+
+```bash
+cd frontend
+pnpm dev:static        # http://localhost:3160 with NEXT_PUBLIC_DEMO=static
+pnpm build:static      # static export to out/, plus _headers, robots.txt and sitemap.xml
+pnpm preview:static    # serve out/ on http://127.0.0.1:3161 the way Cloudflare Pages does
+pnpm e2e:static        # Playwright on iPhone 13, Pixel 7, iPad and 1440 px desktop
+pnpm og:image          # regenerate public/og.png
+```
+
+`NEXT_PUBLIC_DEMO=static` switches three things at build time in `next.config.ts`: static export
+(`output: "export"`, trailing slashes, unoptimised images), a Turbopack alias that swaps the API
+client (`lib/api/live.ts`) for the fixture-backed one (`lib/api/static.ts`) behind the same
+`Backend` interface, and the sign-in panel for the closed card. Without the variable, `pnpm build`
+still produces the standalone full-stack image used by Docker Compose.
+
+### Deploying the static site (not done yet)
+
+The site is prepared for Cloudflare Pages but has not been deployed. With a Cloudflare account:
+
+```bash
+cd frontend
+pnpm build:static
+pnpm dlx wrangler@4 login                 # once, opens the browser
+pnpm deploy:static                        # wrangler pages deploy out --project-name invoicelens
+```
+
+`out/_headers` sets the security headers (CSP, `nosniff`, `X-Frame-Options: DENY`, referrer and
+permissions policies) and long caching for `/_next/static/*`. If the project name or domain
+changes, update `SITE_URL` (used for canonical and Open Graph URLs), `static-hosting/robots.txt`
+and `static-hosting/sitemap.xml`.
+
 ## What it does
 
 - **Extracts into a typed GST schema:** parties with GSTINs and state codes, place of supply,
@@ -59,13 +114,15 @@ localhost only. If a port is taken, change `HTTP_PORT`, `MLFLOW_PORT` or `JAEGER
 
 ## Screenshots
 
-| Review (desktop) | Review (phone) | Upload |
-| --- | --- | --- |
-| ![Review screen on desktop](docs/screenshots/review-desktop-light.png) | ![Review screen on a phone](docs/screenshots/review-phone-light.png) | ![Upload page with sample invoices](docs/screenshots/upload-light.png) |
+From the static build (`pnpm e2e:static` saves every route on four devices, light and dark, to
+`frontend/test-results/static-screenshots/`):
 
-Every screen also has a dark theme (`docs/screenshots/*-dark.png`). Regenerate the screenshots
-with `SCREENSHOTS=1 pnpm exec playwright test screenshots --project=desktop-1440` against a
-running stack. The GIF is `test-results/hero/*.webm` converted with ffmpeg.
+| Review (desktop) | Review (phone, dark) | Walkthrough: correct and approve |
+| --- | --- | --- |
+| ![Review screen on desktop](docs/screenshots/static/review-desktop-light.png) | ![Review screen on a phone, dark theme](docs/screenshots/static/review-phone-dark.png) | ![Walkthrough scene: a corrected field passes every check and is approved](docs/screenshots/static/walkthrough-correct-approve.png) |
+
+The older files directly in `docs/screenshots/` and `docs/demo.gif` show the interface before the
+redesign and were made against the running stack.
 
 ## How it fits together
 
@@ -124,7 +181,7 @@ v2 keeps the idea and replaces everything around it:
 | Path | What |
 | --- | --- |
 | `backend/` | FastAPI API, worker, validators, backends, migrations (`uv`) |
-| `frontend/` | Next.js UI (`pnpm`) |
+| `frontend/` | Next.js UI (`pnpm`), also built as the static demo (`pnpm build:static`) |
 | `synth/` | Synthetic invoice generator ([dataset card](synth/DATASET.md)) |
 | `evals/` | Benchmark runner and report ([method](evals/README.md)) |
 | `training/` | Fine-tuning on Modal or any GPU box ([guide](training/README.md)) |
@@ -150,8 +207,8 @@ CI runs all of the above, as well as:
 - the real-invoice leakage check
 - Trivy scans of both images
 
-The last local Lighthouse run (mobile) on `/` and `/benchmarks` scored performance 93 and 94,
-with 100 on accessibility, best practices and SEO.
+The Lighthouse figures for the static build are in `docs/CHECKPOINTS.md` with how they were
+measured. The earlier full-stack figures predate the redesign and are not repeated here.
 
 Local S3 runs on [SeaweedFS](https://github.com/seaweedfs/seaweedfs), because MinIO stopped
 publishing community Docker images in October 2025. The app uses only the S3 API.
