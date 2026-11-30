@@ -9,3 +9,6 @@ design-system
 # Written by backend/scripts/export_static_fixtures.py and copied from evals/results.
 fixtures/pipeline-runs.json
 lib/generated/ocr-pilot.json
+# Written by `make types`; CI fails if they differ from the generator's own formatting.
+lib/generated/state-codes.json
+tests/fixtures/validation-cases.json

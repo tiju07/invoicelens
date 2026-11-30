@@ -44,3 +44,5 @@ each fix below is built locally in the project instead.
     7.6 s and performance at 75. Local fix: a `.lcp-now` wrapper in `app/globals.css` turns the
     animation off for the `h1` and lede only. Suggestion: do not animate the headline, or animate
     `transform` only.
+    Also fixed locally: `foundry-rise` is redefined with movement only, because accessibility checks
+    that ran mid-fade reported low contrast on the other hero elements.

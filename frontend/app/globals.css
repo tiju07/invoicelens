@@ -66,3 +66,14 @@
 .lcp-now h1 + p {
   animation: none !important;
 }
+
+/* Foundry's entrance animation starts at opacity 0: hero text is counted as painted late, and accessibility checks that
+ * run mid-fade report low contrast. Same name, movement only. Logged in docs/DESIGN_SYSTEM_REQUESTS.md. */
+@keyframes foundry-rise {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}
