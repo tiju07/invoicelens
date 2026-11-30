@@ -381,7 +381,7 @@ function DocRow({ d, compact }: { d: DocumentSummary; compact: boolean }) {
       <span className="flex min-w-0 items-center gap-2">
         <span className="text-fg truncate font-medium">{d.supplier_name ?? d.filename}</span>
       </span>
-      <span className="truncate font-mono text-[12px]">{d.invoice_number ?? "–"}</span>
+      <span className="truncate font-mono text-[12px]">{d.invoice_number ?? "-"}</span>
       <span className="tabular">{formatDate(d.invoice_date)}</span>
       <span className="text-fg tabular text-right">{formatINR(d.grand_total)}</span>
       <span className="text-right">
@@ -723,7 +723,7 @@ function ChecksCard({ t, compact }: { t: number; compact: boolean }) {
             <span className="text-fg">
               Confidence{" "}
               <span className="text-success tabular font-medium">
-                {conf === null ? "–" : `${Math.round(conf * 100)}%`}
+                {conf === null ? "-" : `${Math.round(conf * 100)}%`}
               </span>
             </span>
           </div>

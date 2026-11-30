@@ -45,11 +45,11 @@ const baseColumns = [
   }),
   col.accessor("supplier_name", {
     header: "Supplier",
-    cell: (c) => <span className="block max-w-48 truncate">{c.getValue() ?? "–"}</span>,
+    cell: (c) => <span className="block max-w-48 truncate">{c.getValue() ?? "-"}</span>,
   }),
   col.accessor("invoice_number", {
     header: "Invoice no.",
-    cell: (c) => <span className="font-mono text-xs whitespace-nowrap">{c.getValue() ?? "–"}</span>,
+    cell: (c) => <span className="font-mono text-xs whitespace-nowrap">{c.getValue() ?? "-"}</span>,
   }),
   col.accessor("invoice_date", {
     header: "Date",
@@ -84,7 +84,7 @@ const columns = col.columns(
           header: "Read by",
           cell: (c) => (
             <span className="text-fg-muted whitespace-nowrap">
-              {BACKEND_LABEL[c.getValue() ?? ""] ?? c.getValue() ?? "–"}
+              {BACKEND_LABEL[c.getValue() ?? ""] ?? c.getValue() ?? "-"}
             </span>
           ),
         }),

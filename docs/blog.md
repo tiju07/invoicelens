@@ -101,4 +101,4 @@ distributor invoices, hand-filled bill books, and day/month ambiguity in dates.]
 
 The demo runs the full pipeline with the deterministic backend, so it costs nothing. Code, data
 generator, training scripts and the benchmark are on GitHub:
-[tiju07/Invoice-Extraction-Bot](https://github.com/tiju07/Invoice-Extraction-Bot).
+[tiju07/invoicelens](https://github.com/tiju07/invoicelens).

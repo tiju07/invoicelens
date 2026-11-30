@@ -172,7 +172,7 @@ export function CompareDrawer({ documentId }: { documentId: string }) {
                           </th>
                           {flat.map((f, i) => (
                             <td key={cols[i]?.id} className="px-2 py-1.5 break-all">
-                              {f[p] || <span className="text-fg-muted">–</span>}
+                              {f[p] || <span className="text-fg-muted">-</span>}
                             </td>
                           ))}
                         </tr>

@@ -6,7 +6,7 @@ This page covers where that data goes, how long it stays and what protects it.
 ## Reporting a vulnerability
 
 Do not open a public issue for a security problem. Use GitHub's
-[private vulnerability reporting](https://github.com/tiju07/Invoice-Extraction-Bot/security/advisories/new)
+[private vulnerability reporting](https://github.com/tiju07/invoicelens/security/advisories/new)
 on this repository instead.
 
 ## Where an uploaded invoice goes

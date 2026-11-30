@@ -77,7 +77,7 @@ export function SeverityIcon({
 
 /** Confidence as a number with its band in words for screen readers; colour is a hint only. */
 export function Confidence({ value }: { value: number | null | undefined }) {
-  if (value === null || value === undefined) return <span className="text-fg-muted">–</span>;
+  if (value === null || value === undefined) return <span className="text-fg-muted">-</span>;
   const pct = Math.round(value * 100);
   const band = value >= 0.9 ? "high" : value >= 0.5 ? "medium" : "low";
   const tone = { high: "text-success", medium: "text-warning", low: "text-danger" }[band];

@@ -43,7 +43,7 @@ export function FieldHeatmap({ backends }: { backends: BackendResult[] }) {
                           }
                     }
                   >
-                    {v === undefined ? "–" : formatPercent(v, 1)}
+                    {v === undefined ? "-" : formatPercent(v, 1)}
                   </td>
                 );
               })}

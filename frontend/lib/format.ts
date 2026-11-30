@@ -22,13 +22,13 @@ export function toNumber(value: Amount): number | null {
 /** ₹12,34,567.80 with Indian digit grouping; an en dash for missing values. */
 export function formatINR(value: Amount, withSymbol = true): string {
   const n = toNumber(value);
-  if (n === null) return "–";
+  if (n === null) return "-";
   return withSymbol ? inr.format(n) : inrPlain.format(n);
 }
 
 export function formatQuantity(value: Amount): string {
   const n = toNumber(value);
-  return n === null ? "–" : qty.format(n);
+  return n === null ? "-" : qty.format(n);
 }
 
 export function formatUSD(value: Amount): string {
@@ -38,7 +38,7 @@ export function formatUSD(value: Amount): string {
 
 /** ISO date (YYYY-MM-DD) as "14 Jun 2025"; dates are calendar dates, so no time zone shift. */
 export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "–";
+  if (!iso) return "-";
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return iso;
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-IN", {
@@ -50,22 +50,22 @@ export function formatDate(iso: string | null | undefined): string {
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "–";
+  if (!iso) return "-";
   return new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 }
 
 /** "29AAICD5570D1ZK" -> "29 AAICD5570D 1ZK": state · PAN · entity/check, easier to proof-read. */
 export function maskGSTIN(gstin: string | null | undefined): string {
-  if (!gstin) return "–";
+  if (!gstin) return "-";
   const g = gstin.replace(/\s+/g, "").toUpperCase();
   return g.length === 15 ? `${g.slice(0, 2)} ${g.slice(2, 12)} ${g.slice(12)}` : g;
 }
 
 export function formatPercent(value: number | null | undefined, digits = 0): string {
-  return value === null || value === undefined ? "–" : `${(value * 100).toFixed(digits)}%`;
+  return value === null || value === undefined ? "-" : `${(value * 100).toFixed(digits)}%`;
 }
 
 export function formatMs(ms: number | null | undefined): string {
-  if (ms === null || ms === undefined) return "–";
+  if (ms === null || ms === undefined) return "-";
   return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
 }

@@ -6,7 +6,7 @@ describe("format", () => {
   it("uses Indian digit grouping for rupees", () => {
     expect(formatINR("1234567.8")).toBe("₹12,34,567.80");
     expect(formatINR(1000, false)).toBe("1,000.00");
-    expect(formatINR(null)).toBe("–");
+    expect(formatINR(null)).toBe("-");
   });
   it("formats quantities and dates", () => {
     expect(formatQuantity("1250.500")).toBe("1,250.5");

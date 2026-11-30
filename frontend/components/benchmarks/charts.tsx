@@ -193,7 +193,7 @@ export default function BenchmarkCharts({ data }: { data: Benchmarks }) {
             head={["Backend", ...splitsPresent.map((s) => s.label)]}
             rows={gap.map((g) => [
               g.name,
-              ...splitsPresent.map((s) => (g[s.key] === null ? "–" : formatPercent(g[s.key], 1))),
+              ...splitsPresent.map((s) => (g[s.key] === null ? "-" : formatPercent(g[s.key], 1))),
             ])}
           />
         }

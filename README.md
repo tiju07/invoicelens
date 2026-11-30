@@ -1,11 +1,17 @@
 # InvoiceLens
 
+[![Live demo: invoicelens.pages.dev](https://img.shields.io/badge/live_demo-invoicelens.pages.dev-2563eb?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://invoicelens.pages.dev)
+
 InvoiceLens reads Indian GST invoices (PDF, scan or phone photo) and returns JSON that an
 accounting system can use. Every value is checked against GST rules before anyone relies on it.
 When a check fails, a person reviews the invoice, with the failing fields highlighted next to the
 page.
 
-![A sample invoice is processed, a flagged tax total is corrected, and the invoice is approved](docs/demo.gif)
+![Review screen: the invoice page beside its fields, with failed GST checks listed](docs/screenshots/static/review-desktop-light.png)
+
+<sub>Screenshots show the static demo build, with synthetic invoices.</sub>
+
+**[Live demo](https://invoicelens.pages.dev) (simulated data):** a static build of the frontend on Cloudflare Pages.
 
 The repo also measures whether a small fine-tuned open model (Qwen3.5-2B with LoRA, served by
 vLLM) can match frontier APIs on this task, and at what cost per document.
@@ -55,16 +61,12 @@ client (`lib/api/live.ts`) for the fixture-backed one (`lib/api/static.ts`) behi
 `Backend` interface, and the sign-in panel for the closed card. Without the variable, `pnpm build`
 still produces the standalone full-stack image used by Docker Compose.
 
-### Deploying the static site (not done yet)
+### Deploy the static demo (Cloudflare Pages)
 
-The site is prepared for Cloudflare Pages but has not been deployed. With a Cloudflare account:
-
-```bash
-cd frontend
-pnpm build:static
-pnpm dlx wrangler@4 login                 # once, opens the browser
-pnpm deploy:static                        # wrangler pages deploy out --project-name invoicelens
-```
+Deployed at [invoicelens.pages.dev](https://invoicelens.pages.dev). The Pages project is connected
+to this repository, so every push to `main` builds and deploys. Settings: root directory
+`frontend`, build command `pnpm build:static`, output directory `out`, variables
+`NODE_VERSION=24`, `PNPM_VERSION=12.14.0` and `SITE_URL=https://invoicelens.pages.dev`.
 
 `out/_headers` sets the security headers (CSP, `nosniff`, `X-Frame-Options: DENY`, referrer and
 permissions policies) and long caching for `/_next/static/*`. If the project name or domain
@@ -142,7 +144,7 @@ lives, how each feature works, and what must stay in sync.
 
 ## From v1 to v2
 
-[v1](https://github.com/tiju07/Invoice-Extraction-Bot/tree/v1.0.0) (tag `v1.0.0`, branch `v1`)
+[v1](https://github.com/tiju07/Invoice-Extraction-Bot) (kept in its original repository)
 was a Streamlit app. It extracted the text layer from PDFs, asked Azure OpenAI for a handful of
 fields, and turned the reply into a Python object with `eval()`. Scans and photos failed. A
 misread GSTIN looked exactly like a correct one, and model output was executed as code.
