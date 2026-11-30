@@ -95,7 +95,7 @@ const STEPS = ["render", "extract", "QR", "validate", "repair once", "score", "r
 function Wide() {
   return (
     <svg
-      viewBox="0 0 1000 400"
+      viewBox="0 0 1000 412"
       className="hidden h-auto w-full md:block"
       role="img"
       aria-labelledby="arch-title arch-desc"
@@ -179,7 +179,8 @@ function Wide() {
       <Arrow d="M860 260V304" />
       <Arrow d="M480 205H426" />
       <Arrow d="M335 234V304" />
-      <Arrow d="M420 342H734" />
+      {/* Runs under Model backends rather than through it. */}
+      <Arrow d="M220 374V400H860V380" />
     </svg>
   );
 }

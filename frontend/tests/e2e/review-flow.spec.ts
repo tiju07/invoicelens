@@ -25,10 +25,12 @@ test("demo: sample -> live stages -> fix flagged field -> approve -> export", as
   const card = page.locator(`[data-sample-id="${sample.id}"]`);
   await card.scrollIntoViewIfNeeded();
   await card.getByRole("button", { name: "Process this sample" }).click();
-  await expect(card.getByRole("list", { name: "Processing steps" })).toContainText("Checked");
-  await expect(card.getByText("Ready for review")).toBeVisible();
+  await expect(
+    page.getByRole("dialog").getByRole("list", { name: "Processing steps" }),
+  ).toContainText("Checked");
+  await expect(page.getByRole("dialog").getByText("Ready for review")).toBeVisible();
   await shot(page, testInfo, "stages.png");
-  await card.getByRole("link", { name: "Review now" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Review now" }).click();
 
   await page.waitForURL(/\/app\/review\//);
   const isPhone = (page.viewportSize()?.width ?? 1440) < 640;
@@ -63,7 +65,7 @@ test("queue: least confident first, start reviewing", async ({ page }, testInfo)
   await startDemo(page);
   const card = page.locator(`[data-sample-id="${sample.id}"]`);
   await card.getByRole("button", { name: "Process this sample" }).click();
-  await expect(card.getByText("Ready for review")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Ready for review")).toBeVisible();
 
   await page.goto("/app/queue");
   await expect(page.getByRole("heading", { name: "Review queue" })).toBeVisible();

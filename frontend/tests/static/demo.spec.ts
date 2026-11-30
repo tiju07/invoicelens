@@ -80,8 +80,12 @@ test("a sample replays its recorded pipeline run", async ({ page }) => {
   await settled(page);
   const card = page.locator('[data-sample-id="sample-03"]');
   await card.getByRole("button", { name: "Process this sample" }).click();
-  await expect(card.getByText("Read the invoice and found a signed e-invoice QR")).toBeVisible();
-  await expect(card.getByText("Approved", { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(
+    page.getByRole("dialog").getByText("Read the invoice and found a signed e-invoice QR"),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Approved", { exact: true })).toBeVisible({
+    timeout: 10_000,
+  });
   await g.check();
 });
 

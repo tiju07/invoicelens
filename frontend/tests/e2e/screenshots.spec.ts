@@ -27,7 +27,7 @@ for (const scheme of ["light", "dark"] as const) {
       const sample = sampleNeedingReview();
       const card = page.locator(`[data-sample-id="${sample.id}"]`);
       await card.getByRole("button", { name: "Process this sample" }).click();
-      await card.getByRole("link", { name: "Review now" }).click();
+      await page.getByRole("dialog").getByRole("link", { name: "Review now" }).click();
       await page.waitForURL(/\/app\/review\//);
       await page.getByRole("form", { name: "Extracted invoice fields" }).waitFor();
       await page.waitForTimeout(800);
@@ -76,9 +76,9 @@ test("hero recording", async ({ browser }) => {
   await card.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
   await card.getByRole("button", { name: "Process this sample" }).click();
-  await card.getByText("Ready for review").waitFor();
+  await page.getByRole("dialog").getByText("Ready for review").waitFor();
   await page.waitForTimeout(1200);
-  await card.getByRole("link", { name: "Review now" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Review now" }).click();
   await page.getByRole("form", { name: "Extracted invoice fields" }).waitFor();
   await page.waitForTimeout(2000);
   const input = page.locator(`#f-${field.replace(/\./g, "-")}`).first();
