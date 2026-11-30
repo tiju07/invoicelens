@@ -93,8 +93,9 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium webkit
       - name: Playwright on the static build (4 devices, light and dark, axe, no runtime network)
         run: pnpm e2e:static
+      # Lighthouse uses the runner's own Chrome: Playwright's Chromium crashes on launch on ubuntu-26.04.
       - name: Lighthouse CI (mobile) on / and /app/documents/
-        run: CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") pnpm exec lhci autorun --config=lighthouserc.static.json
+        run: pnpm exec lhci autorun --config=lighthouserc.static.json
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -152,7 +153,7 @@ jobs:
       - name: Playwright on iPhone 13, Pixel 7, iPad and 1440 px desktop (axe included)
         run: cd frontend && pnpm e2e
       - name: Lighthouse CI (mobile) on / and /benchmarks
-        run: cd frontend && CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") pnpm lhci
+        run: cd frontend && pnpm lhci
       - uses: actions/upload-artifact@v5
         if: always()
         with:
