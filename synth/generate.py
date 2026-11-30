@@ -177,7 +177,8 @@ def dataset_card(records: list[dict[str, Any]], args: argparse.Namespace) -> str
         "",
         "- `manifest.jsonl`: one record per document (`images` = model input after augmentation,"
         " `clean_images` = un-augmented renders, `image_sha256` for leakage checks).",
-        "- `<split>/<id>.pdf`, `<split>/<id>_p<n>.jpg` (300 dpi), `<split>/<id>_p<n>.<profile>.jpg`.",
+        "- `<split>/<id>.pdf`, `<split>/<id>_p<n>.jpg` (300 dpi),"
+        " `<split>/<id>_p<n>.<profile>.jpg`.",
         "",
         "## Known gaps",
         "",
